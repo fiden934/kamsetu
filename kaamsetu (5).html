@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KaamSetu — Local work, found fast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; min-height: 100%;
+    font-family: 'Inter', sans-serif; background: #FBF7F0; color: #1B1D2A;
+  }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: #D8CFB8; border-radius: 4px; }
+  input, select, textarea { font-family: 'Inter', sans-serif; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #1F3A5F33; }
+  button { font-family: inherit; }
+  a { color: inherit; text-decoration: none; }
+
+  @keyframes pulseDot { 0% { box-shadow: 0 0 0 0 rgba(76,122,94,0.55); } 100% { box-shadow: 0 0 0 7px rgba(76,122,94,0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes slideBgIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: scale(1); } }
+  @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+  @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .fadeUp { animation: fadeUp 0.55s ease both; }
+  .fadeIn { animation: fadeIn 0.35s ease both; }
+  .btn:active { transform: scale(0.98); }
+  .tap { cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease; }
+  .tap:hover { border-color: #B4AC90; }
+
+  /* ---------- Header ---------- */
+  #site-header {
+    position: sticky; top: 0; z-index: 50; background: #1F3A5F;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 5vw; gap: 16px;
+    border-bottom: 1px solid rgba(251,247,240,0.12);
+  }
+  .logo-wrap { display: flex; align-items: baseline; gap: 8px; cursor: pointer; }
+  .logo-wrap span.brand { font-family: 'Fraunces', serif; font-weight: 700; font-size: 20px; color: #FBF7F0; }
+  .logo-wrap span.script { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #F2A93B; }
+  .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .nav-link {
+    font-size: 13px; font-weight: 600; color: #C7D3E3; padding: 8px 12px; border-radius: 8px; cursor: pointer;
+    border: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-link:hover { background: rgba(251,247,240,0.08); color: #FBF7F0; }
+  .nav-link.active { background: rgba(251,247,240,0.12); color: #F2A93B; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    background: transparent; border: 1px solid rgba(251,247,240,0.3); color: #FBF7F0;
+    width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { background: rgba(251,247,240,0.1); }
+  @media (max-width: 760px) {
+    .nav-links { display: none; }
+    #site-header { padding: 12px 4vw; }
+    .logo-wrap span.brand { font-size: 18px; }
+  }
+
+  /* ---------- Hamburger drawer ---------- */
+  #drawer-overlay { position: fixed; inset: 0; background: rgba(27,29,42,0.55); z-index: 90; animation: overlayIn 0.2s ease; }
+  #drawer {
+    position: fixed; top: 0; right: 0; height: 100%; width: min(340px, 88vw); background: #FBF7F0;
+    z-index: 91; box-shadow: -12px 0 40px rgba(0,0,0,0.25); animation: slideInRight 0.25s ease;
+    display: flex; flex-direction: column; padding: 22px 20px; overflow-y: auto;
+  }
+  .drawer-link {
+    display: flex; align-items: center; gap: 12px; padding: 13px 12px; border-radius: 10px;
+    font-size: 14.5px; font-weight: 600; color: #1B1D2A; cursor: pointer;
+  }
+  .drawer-link:hover { background: #F4F1EA; }
+  .drawer-section-label { font-size: 11px; font-weight: 700; color: #8A8368; text-transform: uppercase; letter-spacing: 0.6px; margin: 18px 0 6px 12px; }
+
+  /* ---------- Layout ---------- */
+  #page { width: 100%; min-height: calc(100vh - 66px); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 5vw; }
+  .wrap-narrow { max-width: 760px; margin: 0 auto; padding: 0 5vw; }
+
+  /* ---------- Back link ---------- */
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #5B6B80;
+    margin-bottom: 18px; cursor: pointer; width: fit-content; padding: 6px 10px 6px 4px; border-radius: 8px;
+  }
+  .back-link:hover { background: #F0EAD9; color: #1B1D2A; }
+
+  /* ---------- Hero ---------- */
+  #home-hero { background: #1B1D2A; color: #FBF7F0; position: relative; overflow: hidden; }
+  .grain-lines {
+    position: absolute; inset: 0; opacity: 0.05; pointer-events: none;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 38px, #F2A93B 38px, #F2A93B 39px),
+                       repeating-linear-gradient(90deg, transparent, transparent 38px, #F2A93B 38px, #F2A93B 39px);
+  }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; padding: 56px 0; position: relative; z-index: 2; }
+  @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; padding: 36px 0; } }
+  .slide-track { position: relative; height: 380px; }
+  @media (max-width: 860px) { .slide-track { height: 260px; } }
+  .slide {
+    position: absolute; inset: 0; border-radius: 20px; padding: 26px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    opacity: 0; pointer-events: none; transition: opacity 0.6s ease;
+  }
+  .slide.active { opacity: 1; pointer-events: auto; animation: slideBgIn 0.6s ease; }
+  .dots { display: flex; gap: 7px; margin-top: 16px; }
+  .dot { width: 22px; height: 4px; border-radius: 4px; background: rgba(255,255,255,0.25); transition: background 0.3s ease; cursor: pointer; }
+  .dot.active { background: #F2A93B; }
+  .stat-strip { display: flex; border-top: 1px solid rgba(251,247,240,0.15); position: relative; z-index: 2; overflow: hidden; white-space: nowrap; }
+  .stat-strip-inner { display: inline-flex; animation: marquee 24s linear infinite; }
+  .stat-item { display: inline-flex; align-items: center; gap: 10px; padding: 14px 40px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #C7D3E3; white-space: nowrap; }
+  .stat-item b { color: #F2A93B; font-size: 14px; }
+
+  .section-label { font-size: 12px; font-weight: 700; color: #8A8368; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px; }
+  .explore-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .explore-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .explore-grid { grid-template-columns: 1fr; } }
+  .explore-card { background: #FFFFFF; border: 1px solid #E4DCC9; border-radius: 14px; padding: 20px; cursor: pointer; text-align: left; }
+  .explore-card:hover { border-color: #B4AC90; }
+
+  .cat-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+  @media (max-width: 900px) { .cat-grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 560px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } }
+  .cat-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; background: #FFFFFF; border: 1px dashed #D8CFB8; border-radius: 12px; padding: 16px 6px; cursor: pointer; }
+
+  .card { background: #FFFFFF; border: 1px solid #E4DCC9; border-radius: 14px; padding: 18px; margin-bottom: 12px; }
+  .avatar {
+    border-radius: 50%; background: #1F3A5F; display: flex; align-items: center; justify-content: center;
+    color: #FBF7F0; font-weight: 600; font-family: 'Fraunces', serif; flex-shrink: 0; overflow: hidden;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .pill { font-size: 11px; font-weight: 600; color: #B87C1E; background: #FBF0DC; padding: 4px 10px; border-radius: 20px; display: inline-block; }
+  .pill.company { color: #1F3A5F; background: #E4ECF5; }
+  .stat-box { flex: 1; background: #FFFFFF; border: 1px solid #E4DCC9; border-radius: 10px; padding: 12px 8px; text-align: center; min-width: 80px; }
+  .stat-box .val { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 13.5px; color: #1B1D2A; }
+  .stat-box .lbl { font-size: 10.5px; color: #8A8368; margin-top: 2px; }
+  .primary-btn {
+    padding: 14px 26px; border-radius: 11px; border: none; background: #D9502D;
+    color: #FBF7F0; font-weight: 600; font-size: 15px; cursor: pointer; font-family: 'Fraunces', serif;
+  }
+  .primary-btn.navy { background: #1F3A5F; }
+  .secondary-btn {
+    padding: 13px 24px; border-radius: 11px; border: 1.5px solid #1F3A5F;
+    background: transparent; color: #1F3A5F; font-weight: 600; font-size: 14px; cursor: pointer;
+  }
+  .field-label { font-size: 12.5px; font-weight: 600; color: #5B6B80; display: block; margin-bottom: 6px; }
+  .field-hint { font-size: 11.5px; color: #8A8368; margin-top: 4px; }
+  .field-input {
+    width: 100%; padding: 12px 13px; border-radius: 10px; border: 1px solid #D8CFB8;
+    font-size: 13.5px; box-sizing: border-box; background: #FFFFFF; color: #1B1D2A;
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+  .confirm-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 24px; text-align: center; }
+  .check-circle { width: 60px; height: 60px; border-radius: 50%; background: #EAF3DE; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+  .upload-box { border: 1.5px dashed #D8CFB8; border-radius: 12px; padding: 18px; text-align: center; background: #FFFFFF; cursor: pointer; }
+  .upload-box:hover { border-color: #B4AC90; }
+  .footer { border-top: 1px solid #E4DCC9; padding: 30px 5vw; margin-top: 40px; font-size: 12.5px; color: #8A8368; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .spinner { width: 40px; height: 40px; border: 3px solid #E4DCC9; border-top-color: #D9502D; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .skill-tag { display: inline-flex; align-items: center; background: #FBF0DC; color: #B87C1E; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 20px; margin: 3px 4px 3px 0; }
+
+  @media (max-width: 640px) {
+    .wrap-narrow, .wrap { padding-left: 5vw; padding-right: 5vw; }
+    h1 { line-height: 1.15 !important; }
+    .card { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="site-header"></div>
+<div id="page"></div>
+<div id="drawer-root"></div>
+
+<script>
+/* ================= ICONS ================= */
+const ICONS = {
+  Zap: '<path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/>',
+  Wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/>',
+  Hammer: '<path d="m15 12-8.5 8.5a2.12 2.12 0 1 1-3-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/>',
+  ChefHat: '<path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" x2="18" y1="17" y2="17"/>',
+  Cookie: '<path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/>',
+  Sparkles: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0Z"/>',
+  Truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  MapPin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  Star: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
+  ArrowLeft: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  Search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  Clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  CheckCircle2: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  Briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+  PlusCircle: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
+  ShieldCheck: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  ChevronRight: '<path d="m9 18 6-6-6-6"/>',
+  Menu: '<line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>',
+  X: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  User: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  Building2: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>',
+  Upload: '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+  Camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  Newspaper: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>',
+  Scroll: '<path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/>'
+};
+function icon(name, size, color, extra) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;${extra||''}">${ICONS[name]}</svg>`;
+}
+
+/* ================= SAFE LOCAL STORAGE ================= */
+const memFallback = {};
+const store = {
+  get(key) { try { return localStorage.getItem(key); } catch (e) { return memFallback[key] || null; } },
+  set(key, val) { try { localStorage.setItem(key, val); } catch (e) { memFallback[key] = val; } },
+  getJSON(key, fallback) { const v = store.get(key); try { return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } },
+  setJSON(key, obj) { store.set(key, JSON.stringify(obj)); },
+};
+
+/* ================= DATA ================= */
+const CATEGORIES = [
+  { id: "electrician", name: "Electrician", icon: "Zap" },
+  { id: "plumber", name: "Plumber", icon: "Wrench" },
+  { id: "carpenter", name: "Carpenter", icon: "Hammer" },
+  { id: "cook", name: "Cook", icon: "ChefHat" },
+  { id: "baker", name: "Bakery worker", icon: "Cookie" },
+  { id: "cleaner", name: "Cleaner", icon: "Sparkles" },
+  { id: "delivery", name: "Delivery", icon: "Truck" },
+];
+
+const WORKERS = {
+  electrician: [
+    { id: "e1", name: "Ali Ahmed", exp: 4, rate: 300, rating: 4.8, jobs: 62, distance: 1.2, verified: true, available: true, desc: "Household wiring, fan and switchboard repair, meter fitting." },
+    { id: "e2", name: "Raju Boro", exp: 6, rate: 350, rating: 4.7, jobs: 91, distance: 2.1, verified: true, available: true, desc: "Industrial and home wiring. Certified ITI electrician." },
+    { id: "e3", name: "Karim Sheikh", exp: 2, rate: 250, rating: 4.5, jobs: 23, distance: 3.0, verified: false, available: false, desc: "Fan, light and small appliance repair." },
+  ],
+  plumber: [
+    { id: "p1", name: "Dipankar Das", exp: 5, rate: 280, rating: 4.9, jobs: 78, distance: 0.9, verified: true, available: true, desc: "Pipe leaks, tap fitting, bathroom line work." },
+    { id: "p2", name: "Bilal Rahman", exp: 3, rate: 260, rating: 4.6, jobs: 44, distance: 2.4, verified: true, available: true, desc: "Water tank fitting, drainage repair." },
+  ],
+  carpenter: [
+    { id: "c1", name: "Nabin Gogoi", exp: 8, rate: 320, rating: 4.8, jobs: 105, distance: 1.7, verified: true, available: true, desc: "Furniture repair, door and window fitting, custom shelving." },
+    { id: "c2", name: "Sanjib Pegu", exp: 3, rate: 270, rating: 4.4, jobs: 31, distance: 4.1, verified: false, available: true, desc: "Basic furniture repair and assembly." },
+  ],
+  cook: [ { id: "co1", name: "Renuka Das", exp: 6, rate: 400, rating: 4.9, jobs: 140, distance: 1.5, verified: true, available: true, desc: "Assamese and North Indian home cooking, event catering." } ],
+  baker: [ { id: "b1", name: "Farzana Begum", exp: 3, rate: 300, rating: 4.7, jobs: 38, distance: 2.8, verified: true, available: false, desc: "Cakes, bread and local snacks. Bulk orders welcome." } ],
+  cleaner: [ { id: "cl1", name: "Mina Kalita", exp: 4, rate: 220, rating: 4.6, jobs: 89, distance: 1.1, verified: true, available: true, desc: "Home deep cleaning, bathroom and kitchen scrubbing." } ],
+  delivery: [ { id: "d1", name: "Anup Payeng", exp: 2, rate: 150, rating: 4.5, jobs: 210, distance: 0.6, verified: true, available: true, desc: "Bike delivery, same-day pickup and drop." } ],
+};
+
+const DEFAULT_COMPANY_JOBS = [
+  { id: "cj1", jobTitle: "Junior MES Data Analyst", companyName: "TSAT Jagiroad", department: "Manufacturing Operations", employmentType: "Full-time", location: "Jagiroad, Assam", salaryRange: "₹3.2L - ₹4.5L /year", experience: "0-2 years", deadline: "2026-08-15", postedAgo: "4 days ago", desc: "Support daily production data reporting and dashboards for the plant floor. Excel and SQL required, Power BI a plus." },
+  { id: "cj2", jobTitle: "Graduate Engineer Trainee", companyName: "Numaligarh Refinery Ltd", department: "Process Engineering", employmentType: "Full-time", location: "Numaligarh, Assam", salaryRange: "₹4L - ₹5.5L /year", experience: "Fresher", deadline: "2026-07-30", postedAgo: "1 week ago", desc: "One-year training program across process, mechanical and instrumentation teams. Open to all engineering branches." },
+  { id: "cj3", jobTitle: "IT Support Intern", companyName: "Assam Startup", department: "Information Technology", employmentType: "Internship", location: "Guwahati, Assam", salaryRange: "₹8,000 /month stipend", experience: "Fresher", deadline: "2026-07-20", postedAgo: "2 days ago", desc: "3-month internship supporting internal tools and helpdesk for early-stage startups incubated at Assam Startup." },
+];
+
+const SLIDES = [
+  { bg: "#1F3A5F", accent: "#F2A93B", tag: "Emergency? We're near.", title: "Power out at 9pm?\nBook an electrician in minutes.", icon: "Zap" },
+  { bg: "#4C3B1F", accent: "#F2A93B", tag: "Real people, real skills", title: "Verified plumbers, cooks\nand carpenters nearby.", icon: "Wrench" },
+  { bg: "#5A2A1E", accent: "#F2A93B", tag: "Companies are hiring", title: "Browse structured job\nopenings from real employers.", icon: "Building2" },
+];
+
+/* ================= STATE ================= */
+let jobsCompany = store.getJSON("kaamsetu_company_jobs", DEFAULT_COMPANY_JOBS);
+let profile = store.getJSON("kaamsetu_profile", null);
+
+let state = {
+  screen: "home",
+  history: [],
+  drawerOpen: false,
+  category: null,
+  location: "",
+  selectedWorker: null,
+  selectedCompanyJob: null,
+  postCompanyForm: { companyName: "", jobTitle: "", department: "", employmentType: "Full-time", location: "", salaryRange: "", experience: "", deadline: "", desc: "", contactEmail: "" },
+  profileForm: profile ? { ...profile } : { name: "", phone: "", email: "", location: "", skills: "", experience: "", bio: "", photoData: "", photoName: "", resumeData: "", resumeName: "" },
+  pendingApply: null,
+  slideIndex: 0,
+};
+let slideTimer = null;
+
+/* ================= HELPERS ================= */
+function initials(name) { return (name||"?").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase(); }
+function catName(id) { return (CATEGORIES.find(c => c.id === id) || {}).name || ""; }
+function starRow(rating) {
+  return `<span style="display:inline-flex;align-items:center;gap:2px;color:#B87C1E">${icon("Star",13,"#B87C1E","fill:#F2A93B")}<span style="font-size:13px;font-weight:600">${rating}</span></span>`;
+}
+function snapshot() {
+  return { screen: state.screen, category: state.category, selectedWorker: state.selectedWorker, selectedCompanyJob: state.selectedCompanyJob };
+}
+function pushSnapshot() { state.history.push(snapshot()); }
+function go(screen, patch) {
+  pushSnapshot();
+  if (patch) Object.assign(state, patch);
+  state.screen = screen;
+  window.scrollTo({ top: 0 });
+  renderAll();
+}
+function goBack() {
+  const prev = state.history.pop();
+  if (!prev) { state.screen = "home"; state.category = null; state.selectedWorker = null; }
+  else { state.screen = prev.screen; state.category = prev.category; state.selectedWorker = prev.selectedWorker; state.selectedCompanyJob = prev.selectedCompanyJob; }
+  window.scrollTo({ top: 0 });
+  renderAll();
+}
+function backLink() {
+  return `<div class="back-link tap" onclick="goBack()">${icon("ArrowLeft",15,"#5B6B80")} Back</div>`;
+}
+function toggleDrawer(v) { state.drawerOpen = v; renderDrawer(); }
+
+function loadingScreen(text) {
+  return `<div class="confirm-wrap"><div class="spinner" style="margin-bottom:20px;"></div><div style="font-family:'Fraunces',serif;font-weight:600;font-size:17px;color:#1B1D2A;">${text}</div></div>`;
+}
+function goWithLoading(screen, patch, text, duration) {
+  pushSnapshot();
+  clearInterval(slideTimer);
+  document.getElementById("page").innerHTML = loadingScreen(text);
+  window.scrollTo({ top: 0 });
+  setTimeout(() => { if (patch) Object.assign(state, patch); state.screen = screen; renderAll(); }, duration || 700);
+}
+
+function openCategory(id) {
+  // If arriving from somewhere other than the category chooser (e.g. Home),
+  // insert the chooser itself into history so "Back" lands there, not on Home.
+  if (state.screen !== "workers") {
+    pushSnapshot();
+    state.history.push({ screen: "workers", category: null, selectedWorker: null, selectedCompanyJob: state.selectedCompanyJob });
+  } else {
+    pushSnapshot();
+  }
+  clearInterval(slideTimer);
+  document.getElementById("page").innerHTML = loadingScreen("Finding workers near you...");
+  window.scrollTo({ top: 0 });
+  setTimeout(() => { state.category = id; state.screen = "workers"; renderAll(); }, 600);
+}
+function openWorker(w) { go("workerProfile", { selectedWorker: w }); }
+function bookWorker() {
+  goWithLoading("confirmBooking", null, "Sending your booking request...", 700);
+}
+function setLocation(val) { state.location = val; }
+function updatePostCompany(key, val) { state.postCompanyForm[key] = val; }
+function updateProfileForm(key, val) { state.profileForm[key] = val; }
+function renderSlides() {
+  const track = document.getElementById("slide-track");
+  const dots = document.getElementById("slide-dots");
+  if (!track || !dots) return;
+  track.innerHTML = SLIDES.map(slideMarkup).join("");
+  dots.innerHTML = SLIDES.map((s, i) => `<div class="dot ${i === state.slideIndex ? "active" : ""}" onclick="goToSlide(${i})"></div>`).join("");
+}
+function goToSlide(i) { state.slideIndex = i; renderSlides(); }
+
+function publishCompanyJob() {
+  const f = state.postCompanyForm;
+  if (!f.companyName || !f.jobTitle || !f.location) { alert("Please fill in company name, job title and location."); return; }
+  jobsCompany.unshift({ id: "cj" + (jobsCompany.length + Date.now()), jobTitle: f.jobTitle, companyName: f.companyName, department: f.department, employmentType: f.employmentType, location: f.location, salaryRange: f.salaryRange || "Not disclosed", experience: f.experience || "Not specified", deadline: f.deadline || "Open", postedAgo: "Just now", desc: f.desc || "No description added." });
+  store.setJSON("kaamsetu_company_jobs", jobsCompany);
+  state.postCompanyForm = { companyName: "", jobTitle: "", department: "", employmentType: "Full-time", location: "", salaryRange: "", experience: "", deadline: "", desc: "", contactEmail: "" };
+  go("companyJobPosted");
+}
+
+function handleFileChange(file, key) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    state.profileForm[key + "Data"] = e.target.result;
+    state.profileForm[key + "Name"] = file.name;
+    renderAll();
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveProfile() {
+  const f = state.profileForm;
+  if (!f.name || !f.phone) { alert("Please add at least your name and phone number."); return; }
+  profile = { ...f };
+  store.setJSON("kaamsetu_profile", profile);
+  if (state.pendingApply) {
+    const job = state.pendingApply; state.pendingApply = null;
+    goWithLoading("companyJobApplied", { selectedCompanyJob: job }, "Submitting your application...", 800);
+  } else {
+    go("profileSaved");
+  }
+}
+
+function requireProfileThenApplyCompany(job) {
+  if (!profile) { state.pendingApply = job; go("profile"); }
+  else { goWithLoading("companyJobApplied", { selectedCompanyJob: job }, "Submitting your application...", 800); }
+}
+
+/* ================= HEADER ================= */
+function renderHeader() {
+  const el = document.getElementById("site-header");
+  const navItem = (label, screen) => `<span class="nav-link tap ${state.screen===screen?"active":""}" onclick="go('${screen}')">${label}</span>`;
+  el.innerHTML = `
+    <div class="logo-wrap tap" onclick="go('home')">
+      <span class="brand">KaamSetu</span><span class="script">কাম সেতু</span>
+    </div>
+    <div class="nav-links">
+      ${navItem("Home","home")}
+      ${navItem("Book a Worker","workers")}
+      ${navItem("Company Jobs","companyJobs")}
+      ${navItem("Job Updates","jobUpdates")}
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" title="My profile" onclick="go('profile')">${icon("User",18,"#FBF7F0")}</button>
+      <button class="icon-btn" title="Menu" onclick="toggleDrawer(true)">${icon("Menu",18,"#FBF7F0")}</button>
+    </div>
+  `;
+}
+
+/* ================= DRAWER ================= */
+function renderDrawer() {
+  const root = document.getElementById("drawer-root");
+  if (!state.drawerOpen) { root.innerHTML = ""; return; }
+  root.innerHTML = `
+    <div id="drawer-overlay" onclick="toggleDrawer(false)"></div>
+    <div id="drawer">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span style="font-family:'Fraunces',serif;font-weight:600;font-size:18px;">Menu</span>
+        <button class="icon-btn" style="border-color:#D8CFB8;color:#1B1D2A;" onclick="toggleDrawer(false)">${icon("X",16,"#1B1D2A")}</button>
+      </div>
+      <div class="drawer-section-label">Browse</div>
+      <div class="drawer-link tap" onclick="toggleDrawer(false);go('home')">${icon("Search",17,"#1F3A5F")} Home</div>
+      <div class="drawer-link tap" onclick="toggleDrawer(false);go('workers')">${icon("Zap",17,"#1F3A5F")} Book a Worker</div>
+      <div class="drawer-link tap" onclick="toggleDrawer(false);go('companyJobs')">${icon("Building2",17,"#1F3A5F")} Company Jobs</div>
+      <div class="drawer-section-label">Get updates</div>
+      <div class="drawer-link tap" onclick="toggleDrawer(false);go('jobUpdates')">${icon("Newspaper",17,"#1F3A5F")} Job Updates</div>
+      <div class="drawer-link tap" onclick="toggleDrawer(false);go('policies')">${icon("Scroll",17,"#1F3A5F")} Policies &amp; Guidelines</div>
+      <div class="drawer-section-label">For companies</div>
+      <div class="drawer-link tap" onclick="toggleDrawer(false);go('postCompanyJob')">${icon("PlusCircle",17,"#1F3A5F")} Post a company job</div>
+      <div class="drawer-section-label">Account</div>
+      <div class="drawer-link tap" onclick="toggleDrawer(false);go('profile')">${icon("User",17,"#1F3A5F")} My profile ${profile ? "" : "<span style='color:#D9502D;font-size:11px;margin-left:6px;'>· not set up</span>"}</div>
+      <div style="margin-top:auto;padding-top:20px;border-top:1px solid #E4DCC9;font-size:11.5px;color:#8A8368;">
+        KaamSetu is a prototype. All data is stored only in this browser.
+      </div>
+    </div>
+  `;
+}
+
+/* ================= HOME ================= */
+function slideMarkup(s, i) {
+  return `<div class="slide ${i === state.slideIndex ? "active" : ""}" style="background:linear-gradient(180deg, ${s.bg}00 0%, ${s.bg}CC 55%, ${s.bg} 100%), ${s.bg};">
+    <div style="position:absolute;top:24px;right:24px;opacity:0.15;">${icon(s.icon, 70, "#FBF7F0")}</div>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:${s.accent};letter-spacing:0.5px;">${s.tag}</span>
+    <div style="font-family:'Fraunces',serif;font-weight:600;font-size:24px;color:#FBF7F0;line-height:1.25;margin-top:10px;white-space:pre-line;">${s.title}</div>
+  </div>`;
+}
+
+function screenHome() {
+  const cats = CATEGORIES.map(cat => `
+    <div class="cat-tile tap" onclick="openCategory('${cat.id}')">
+      <div style="width:40px;height:40px;border-radius:50%;background:#FBF0DC;display:flex;align-items:center;justify-content:center;">${icon(cat.icon,19,"#B87C1E")}</div>
+      <span style="font-size:11.5px;font-weight:600;color:#1B1D2A;text-align:center;line-height:1.2;">${cat.name}</span>
+    </div>`).join("");
+
+  return `<div class="fadeIn">
+    <div id="home-hero">
+      <div class="grain-lines"></div>
+      <div class="wrap hero-grid">
+        <div class="fadeUp">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#F2A93B;letter-spacing:0.5px;">HYPERLOCAL WORK, ASSAM</span>
+          <h1 style="font-family:'Fraunces',serif;font-weight:900;font-size:clamp(28px,4.6vw,50px);line-height:1.08;margin:12px 0 16px;color:#FBF7F0;">
+            Find work.<br>Hire workers.<br><span style="color:#F2A93B;">No middleman.</span>
+          </h1>
+          <p style="font-size:15px;color:#C7D3E3;line-height:1.6;max-width:440px;margin:0 0 24px;">
+            Electricians, plumbers, cooks and carpenters near you — booked instantly. Plus real job openings from companies.
+          </p>
+          <div style="display:flex;align-items:center;gap:8px;background:#FBF7F0;border-radius:10px;padding:11px 13px;max-width:420px;margin-bottom:20px;">
+            ${icon("Search",16,"#7A7460")}
+            <input value="${state.location}" oninput="setLocation(this.value)" placeholder="Enter your location" style="border:none;outline:none;background:transparent;font-size:14px;flex:1;color:#1B1D2A;">
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button onclick="go('workers')" class="btn tap primary-btn">I need a worker</button>
+            <button onclick="go('companyJobs')" class="btn tap" style="background:transparent;color:#FBF7F0;border:1.5px solid rgba(251,247,240,0.4);padding:14px 26px;border-radius:11px;font-weight:600;font-size:15px;cursor:pointer;">I need a job</button>
+          </div>
+        </div>
+        <div class="fadeUp" style="animation-delay:0.15s;">
+          <div class="slide-track" id="slide-track">${SLIDES.map(slideMarkup).join("")}</div>
+          <div class="dots" id="slide-dots">${SLIDES.map((s, i) => `<div class="dot ${i === state.slideIndex ? "active" : ""}" onclick="goToSlide(${i})"></div>`).join("")}</div>
+        </div>
+      </div>
+      <div class="stat-strip"><div class="stat-strip-inner">
+        ${Array(2).fill(`
+          <span class="stat-item"><b>7</b> trades covered</span>
+          <span class="stat-item"><b>0%</b> commission to list</span>
+          <span class="stat-item"><b>&lt;1</b> min to book</span>
+          <span class="stat-item"><b>100%</b> hyperlocal, Assam-wide</span>
+        `).join("")}
+      </div></div>
+    </div>
+
+    <div class="wrap" style="padding:44px 5vw;">
+      <div class="section-label">Explore KaamSetu</div>
+      <div class="explore-grid" style="margin-bottom:40px;">
+        <div class="explore-card tap" onclick="go('workers')">
+          ${icon("Zap",22,"#D9502D")}
+          <div style="font-family:'Fraunces',serif;font-weight:600;font-size:15.5px;margin-top:10px;">Book a worker</div>
+          <div style="font-size:12.5px;color:#5B6B80;margin-top:4px;">Electricians, plumbers &amp; more — instantly</div>
+        </div>
+        <div class="explore-card tap" onclick="go('companyJobs')">
+          ${icon("Building2",22,"#1F3A5F")}
+          <div style="font-family:'Fraunces',serif;font-weight:600;font-size:15.5px;margin-top:10px;">Company Jobs</div>
+          <div style="font-size:12.5px;color:#5B6B80;margin-top:4px;">Structured openings from real employers</div>
+        </div>
+        <div class="explore-card tap" onclick="go('jobUpdates')">
+          ${icon("Newspaper",22,"#4C7A5E")}
+          <div style="font-family:'Fraunces',serif;font-weight:600;font-size:15.5px;margin-top:10px;">Job Updates</div>
+          <div style="font-size:12.5px;color:#5B6B80;margin-top:4px;">Newest company postings, in one feed</div>
+        </div>
+        <div class="explore-card tap" onclick="go('profile')">
+          ${icon("User",22,"#B87C1E")}
+          <div style="font-family:'Fraunces',serif;font-weight:600;font-size:15.5px;margin-top:10px;">My profile</div>
+          <div style="font-size:12.5px;color:#5B6B80;margin-top:4px;">Resume, skills &amp; contact details</div>
+        </div>
+      </div>
+
+      <div class="section-label">Categories</div>
+      <div class="cat-grid">${cats}</div>
+    </div>
+    ${footer()}
+  </div>`;
+}
+
+/* ================= BOOK A WORKER FLOW (instant, no waiting) ================= */
+function screenWorkers() {
+  let body;
+  if (!state.category) {
+    body = `<div class="cat-grid" style="grid-template-columns:repeat(4,1fr);">
+      ${CATEGORIES.map(cat => `
+        <div class="cat-tile tap" style="flex-direction:row;justify-content:flex-start;padding:14px;" onclick="openCategory('${cat.id}')">
+          ${icon(cat.icon,18,"#B87C1E")}
+          <span style="font-size:13px;font-weight:600;color:#1B1D2A;">${cat.name}</span>
+        </div>`).join("")}
+    </div>`;
+  } else {
+    const list = (WORKERS[state.category] || []).slice().sort((a,b) => a.distance - b.distance);
+    body = `
+      <div style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#5B6B80;margin-bottom:16px;">
+        ${icon("MapPin",13,"#5B6B80")} Near ${state.location || "you"} · sorted by distance
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;">
+      ${list.map(w => `
+        <div onclick='openWorker(${JSON.stringify(w).replace(/'/g,"&apos;")})' class="card tap" style="display:flex;gap:12px;cursor:pointer;margin-bottom:0;">
+          <div style="position:relative;flex-shrink:0;">
+            <div class="avatar" style="width:48px;height:48px;font-size:14px;">${initials(w.name)}</div>
+            ${w.available ? `<span style="position:absolute;bottom:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#4C7A5E;border:2px solid #FFFFFF;animation:pulseDot 1.6s infinite;"></span>` : ""}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-weight:600;font-size:14.5px;color:#1B1D2A;">${w.name}</span>
+              ${w.verified ? icon("ShieldCheck",15,"#4C7A5E") : ""}
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:3px;font-size:12.5px;color:#5B6B80;">${starRow(w.rating)}<span>· ${w.exp} yrs exp</span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;">
+              <span style="font-size:12px;color:#8A8368;">${w.distance} km away</span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;color:#D9502D;">₹${w.rate}/hr</span>
+            </div>
+          </div>
+        </div>`).join("")}
+      </div>
+      ${list.length === 0 ? `<div style="text-align:center;color:#8A8368;font-size:13px;padding:40px 0;">No workers listed nearby yet.</div>` : ""}
+    `;
+  }
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">${state.category ? catName(state.category) : "Book a worker"}</h2>
+    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 24px;">${state.category ? "Pick someone available near you and book instantly." : "Choose a category to see nearby workers."}</p>
+    ${body}
+  </div>`;
+}
+
+function screenWorkerProfile() {
+  const w = state.selectedWorker;
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <div class="card" style="padding:24px;">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div class="avatar" style="width:64px;height:64px;font-size:20px;">${initials(w.name)}</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-family:'Fraunces',serif;font-weight:600;font-size:18px;color:#1B1D2A;">${w.name}</span>
+            ${w.verified ? icon("ShieldCheck",16,"#4C7A5E") : ""}
+          </div>
+          <div style="font-size:13px;color:#5B6B80;margin-top:2px;">${catName(state.category)}</div>
+          <div style="margin-top:4px;">${starRow(w.rating)}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:20px;flex-wrap:wrap;">
+        <div class="stat-box"><div class="val">${w.exp} yrs</div><div class="lbl">Experience</div></div>
+        <div class="stat-box"><div class="val">${w.jobs}</div><div class="lbl">Jobs done</div></div>
+        <div class="stat-box"><div class="val">₹${w.rate}/hr</div><div class="lbl">Rate</div></div>
+      </div>
+      <div style="margin-top:22px;">
+        <div class="section-label">About</div>
+        <p style="font-size:13.5px;color:#1B1D2A;line-height:1.6;margin:0;">${w.desc}</p>
+      </div>
+      <div style="margin-top:16px;display:flex;align-items:center;gap:6px;font-size:12.5px;color:#5B6B80;">${icon("MapPin",13,"#5B6B80")} ${w.distance} km from ${state.location || "you"}</div>
+      <div style="margin-top:16px;display:flex;align-items:center;gap:8px;font-size:12.5px;padding:9px 11px;border-radius:8px;background:${w.available ? "#EAF3DE" : "#F4F1EA"};color:${w.available ? "#3B6D11" : "#8A8368"};">
+        ${icon("Clock",13, w.available ? "#3B6D11" : "#8A8368")} ${w.available ? "Available now" : "Not available right now"}
+      </div>
+      <button onclick="${w.available ? "bookWorker()" : ""}" class="btn tap" style="width:100%;margin-top:22px;padding:15px;border-radius:11px;border:none;background:${w.available ? "#D9502D" : "#D8CFB8"};color:#FBF7F0;font-weight:600;font-size:15px;cursor:${w.available ? "pointer" : "not-allowed"};font-family:'Fraunces',serif;">
+        ${w.available ? "Book now" : "Currently unavailable"}
+      </button>
+    </div>
+  </div>`;
+}
+
+function screenConfirmBooking() {
+  const w = state.selectedWorker;
+  return `<div class="confirm-wrap">
+    <div class="check-circle">${icon("CheckCircle2",30,"#3B6D11")}</div>
+    <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#1B1D2A;">Request sent</div>
+    <p style="font-size:13.5px;color:#5B6B80;margin-top:8px;line-height:1.6;max-width:340px;">${w.name} will accept or decline shortly. You'll get their number once they accept.</p>
+    <div class="card" style="text-align:left;margin-top:22px;width:100%;max-width:360px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;"><span style="color:#8A8368;">Worker</span><span style="font-weight:600;">${w.name}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;"><span style="color:#8A8368;">Service</span><span style="font-weight:600;">${catName(state.category)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:#8A8368;">Rate</span><span style="font-family:'JetBrains Mono',monospace;font-weight:600;color:#D9502D;">₹${w.rate}/hr</span></div>
+    </div>
+    <button onclick="go('home')" class="btn tap secondary-btn" style="margin-top:24px;">Back to home</button>
+  </div>`;
+}
+
+/* ================= COMPANY JOBS ================= */
+function screenCompanyJobs() {
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;margin-bottom:6px;">
+      <div>
+        <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">Company Jobs</h2>
+        <p style="color:#5B6B80;font-size:13.5px;margin:0;">Structured openings posted by registered companies.</p>
+      </div>
+      <button onclick="go('postCompanyJob')" class="btn tap primary-btn navy" style="white-space:nowrap;">${icon("Building2",15,"#FBF7F0","vertical-align:-3px;margin-right:6px;")}Post a company job</button>
+    </div>
+    <div style="margin-top:18px;">
+      ${jobsCompany.map(j => `
+        <div onclick="state.selectedCompanyJob=${JSON.stringify(j).replace(/"/g,'&quot;')};go('companyJobDetail')" class="card tap">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <div>
+              <span class="pill company">${j.employmentType}</span>
+              <div style="font-weight:600;font-size:15px;color:#1B1D2A;margin-top:8px;">${j.jobTitle}</div>
+              <div style="font-size:12.5px;color:#5B6B80;margin-top:3px;">${j.companyName} · ${j.location}</div>
+            </div>
+            ${icon("ChevronRight",16,"#B4AC90")}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+            <span style="font-family:'JetBrains Mono',monospace;font-weight:600;font-size:13px;color:#1F3A5F;">${j.salaryRange}</span>
+            <span style="font-size:11px;color:#8A8368;">${j.postedAgo}</span>
+          </div>
+        </div>`).join("")}
+      ${jobsCompany.length === 0 ? `<div style="text-align:center;color:#8A8368;font-size:13px;padding:40px 0;">No company jobs posted yet.</div>` : ""}
+    </div>
+  </div>`;
+}
+
+function screenCompanyJobDetail() {
+  const j = state.selectedCompanyJob;
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <div class="card" style="padding:24px;">
+      <span class="pill company">${j.employmentType}</span>
+      <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#1B1D2A;margin-top:12px;line-height:1.3;">${j.jobTitle}</div>
+      <div style="font-size:13.5px;color:#5B6B80;margin-top:6px;">${j.companyName} ${j.department ? "· " + j.department : ""}</div>
+      <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;">
+        <div class="stat-box"><div class="val" style="color:#1F3A5F;">${j.salaryRange}</div><div class="lbl">Salary</div></div>
+        <div class="stat-box"><div class="val">${j.experience}</div><div class="lbl">Experience</div></div>
+        <div class="stat-box"><div class="val">${j.deadline}</div><div class="lbl">Deadline</div></div>
+      </div>
+      <div style="margin-top:22px;"><div class="section-label">Description</div><p style="font-size:13.5px;line-height:1.6;margin:0;">${j.desc}</p></div>
+      <div style="margin-top:16px;display:flex;align-items:center;gap:6px;font-size:12.5px;color:#5B6B80;">${icon("MapPin",13,"#5B6B80")} ${j.location}</div>
+      <button onclick='requireProfileThenApplyCompany(${JSON.stringify(j).replace(/'/g,"&apos;")})' class="btn tap" style="width:100%;margin-top:22px;padding:15px;border-radius:11px;border:none;background:#D9502D;color:#FBF7F0;font-weight:600;font-size:15px;cursor:pointer;font-family:'Fraunces',serif;">Apply for this role</button>
+      ${!profile ? `<p class="field-hint" style="text-align:center;margin-top:10px;">You'll be asked to set up a quick profile first.</p>` : ""}
+    </div>
+  </div>`;
+}
+
+function screenCompanyJobApplied() {
+  const j = state.selectedCompanyJob;
+  return `<div class="confirm-wrap">
+    <div class="check-circle">${icon("CheckCircle2",30,"#3B6D11")}</div>
+    <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#1B1D2A;">Application submitted</div>
+    <p style="font-size:13.5px;color:#5B6B80;margin-top:8px;line-height:1.6;max-width:340px;">Your profile and resume have been sent for <b>${j.jobTitle}</b> at ${j.companyName}.</p>
+    <button onclick="go('home')" class="btn tap secondary-btn" style="margin-top:24px;">Back to home</button>
+  </div>`;
+}
+
+function screenPostCompanyJob() {
+  const f = state.postCompanyForm;
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">Post a company job</h2>
+    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 22px;">For registered private companies with structured openings.</p>
+    <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:16px;">
+      <div class="form-grid">
+        <div><label class="field-label">Company name</label><input class="field-input" value="${f.companyName}" oninput="updatePostCompany('companyName', this.value)" placeholder="Company name"></div>
+        <div><label class="field-label">Job title</label><input class="field-input" value="${f.jobTitle}" oninput="updatePostCompany('jobTitle', this.value)" placeholder="Junior Data Analyst"></div>
+      </div>
+      <div class="form-grid">
+        <div><label class="field-label">Department</label><input class="field-input" value="${f.department}" oninput="updatePostCompany('department', this.value)" placeholder="Operations"></div>
+        <div><label class="field-label">Employment type</label>
+          <select class="field-input" onchange="updatePostCompany('employmentType', this.value)">
+            ${["Full-time","Part-time","Internship","Contract"].map(t => `<option ${f.employmentType===t?"selected":""}>${t}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div><label class="field-label">Location</label><input class="field-input" value="${f.location}" oninput="updatePostCompany('location', this.value)" placeholder="City, Assam"></div>
+        <div><label class="field-label">Salary range</label><input class="field-input" value="${f.salaryRange}" oninput="updatePostCompany('salaryRange', this.value)" placeholder="₹3L - ₹4.5L /year"></div>
+      </div>
+      <div class="form-grid">
+        <div><label class="field-label">Experience required</label><input class="field-input" value="${f.experience}" oninput="updatePostCompany('experience', this.value)" placeholder="0-2 years / Fresher"></div>
+        <div><label class="field-label">Application deadline</label><input type="date" class="field-input" value="${f.deadline}" oninput="updatePostCompany('deadline', this.value)"></div>
+      </div>
+      <div><label class="field-label">Contact email</label><input class="field-input" value="${f.contactEmail}" oninput="updatePostCompany('contactEmail', this.value)" placeholder="hr@company.com"></div>
+      <div><label class="field-label">Job description &amp; requirements</label><textarea class="field-input" rows="5" style="resize:none;font-family:inherit;" oninput="updatePostCompany('desc', this.value)" placeholder="Responsibilities, required skills, qualifications...">${f.desc}</textarea></div>
+      <button onclick="publishCompanyJob()" class="btn tap primary-btn navy" style="width:100%;">Publish company job</button>
+    </div>
+  </div>`;
+}
+
+function screenCompanyJobPosted() {
+  return `<div class="confirm-wrap">
+    <div class="check-circle">${icon("CheckCircle2",30,"#3B6D11")}</div>
+    <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#1B1D2A;">Company job posted</div>
+    <p style="font-size:13.5px;color:#5B6B80;margin-top:8px;line-height:1.6;max-width:340px;">Job seekers can now find and apply to this role under Company Jobs.</p>
+    <button onclick="go('companyJobs')" class="btn tap" style="margin-top:24px;padding:14px 26px;border-radius:11px;border:none;background:#1F3A5F;color:#FBF7F0;font-weight:600;font-size:14px;cursor:pointer;">View Company Jobs</button>
+  </div>`;
+}
+
+/* ================= PROFILE ================= */
+function screenProfile() {
+  const f = state.profileForm;
+  const skillTags = (f.skills || "").split(",").map(s => s.trim()).filter(Boolean);
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">${profile ? "My profile" : "Set up your profile"}</h2>
+    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 6px;">
+      ${state.pendingApply ? "Needed once before you can apply to jobs." : "Used automatically whenever you apply to a job."}
+    </p>
+    <p class="field-hint" style="margin-bottom:22px;">Saved only in this browser — KaamSetu has no backend yet.</p>
+
+    <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:18px;">
+      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+        <div class="avatar" style="width:76px;height:76px;font-size:22px;">
+          ${f.photoData ? `<img src="${f.photoData}">` : initials(f.name || "?")}
+        </div>
+        <div style="flex:1;min-width:200px;">
+          <label class="field-label">Profile photo</label>
+          <label class="upload-box tap" style="display:block;">
+            ${icon("Camera",18,"#5B6B80")}
+            <div style="font-size:12.5px;margin-top:4px;color:#5B6B80;">${f.photoName || "Click to upload a photo"}</div>
+            <input type="file" accept="image/*" style="display:none;" onchange="handleFileChange(this.files[0], 'photo')">
+          </label>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div><label class="field-label">Full name *</label><input class="field-input" value="${f.name}" oninput="updateProfileForm('name', this.value)" placeholder="Your name"></div>
+        <div><label class="field-label">Phone number *</label><input class="field-input" value="${f.phone}" oninput="updateProfileForm('phone', this.value)" placeholder="+91 90000 00000"></div>
+      </div>
+      <div class="form-grid">
+        <div><label class="field-label">Email</label><input class="field-input" value="${f.email}" oninput="updateProfileForm('email', this.value)" placeholder="you@email.com"></div>
+        <div><label class="field-label">Location</label><input class="field-input" value="${f.location}" oninput="updateProfileForm('location', this.value)" placeholder="City, Assam"></div>
+      </div>
+
+      <div>
+        <label class="field-label">Skills (comma separated)</label>
+        <input class="field-input" value="${f.skills}" oninput="updateProfileForm('skills', this.value); renderProfileTagsPreview();" placeholder="Wiring, SQL, Customer service">
+        <div id="skill-tags-preview" style="margin-top:8px;">${skillTags.map(s => `<span class="skill-tag">${s}</span>`).join("")}</div>
+      </div>
+
+      <div><label class="field-label">Experience</label><textarea class="field-input" rows="3" style="resize:none;font-family:inherit;" oninput="updateProfileForm('experience', this.value)" placeholder="e.g. 2 years as an electrician's assistant">${f.experience}</textarea></div>
+      <div><label class="field-label">Short bio</label><textarea class="field-input" rows="3" style="resize:none;font-family:inherit;" oninput="updateProfileForm('bio', this.value)" placeholder="A couple of lines about yourself">${f.bio}</textarea></div>
+
+      <div>
+        <label class="field-label">Resume</label>
+        <label class="upload-box tap" style="display:block;">
+          ${icon("Upload",18,"#5B6B80")}
+          <div style="font-size:12.5px;margin-top:4px;color:#5B6B80;">${f.resumeName || "Click to upload your resume (PDF, DOC, image)"}</div>
+          <input type="file" style="display:none;" onchange="handleFileChange(this.files[0], 'resume')">
+        </label>
+      </div>
+
+      <button onclick="saveProfile()" class="btn tap primary-btn" style="width:100%;">${profile ? "Save changes" : "Save profile"}</button>
+    </div>
+  </div>`;
+}
+function renderProfileTagsPreview() {
+  const el = document.getElementById("skill-tags-preview");
+  if (!el) return;
+  const skillTags = (state.profileForm.skills || "").split(",").map(s => s.trim()).filter(Boolean);
+  el.innerHTML = skillTags.map(s => `<span class="skill-tag">${s}</span>`).join("");
+}
+
+function screenProfileSaved() {
+  return `<div class="confirm-wrap">
+    <div class="check-circle">${icon("CheckCircle2",30,"#3B6D11")}</div>
+    <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#1B1D2A;">Profile saved</div>
+    <p style="font-size:13.5px;color:#5B6B80;margin-top:8px;line-height:1.6;max-width:340px;">You're ready to apply to jobs on Company Jobs.</p>
+    <button onclick="go('home')" class="btn tap secondary-btn" style="margin-top:24px;">Back to home</button>
+  </div>`;
+}
+
+/* ================= JOB UPDATES FEED ================= */
+function screenJobUpdates() {
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">Job Updates</h2>
+    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 22px;">The newest company postings, most recent first.</p>
+    ${jobsCompany.map(j => `
+      <div class="card tap" onclick="state.selectedCompanyJob=${JSON.stringify(j).replace(/"/g,'&quot;')};go('companyJobDetail')">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <span class="pill company">${j.employmentType}</span>
+            <div style="font-weight:600;font-size:14.5px;color:#1B1D2A;margin-top:8px;">${j.jobTitle}</div>
+            <div style="font-size:12.5px;color:#5B6B80;margin-top:3px;">${j.companyName} · ${j.location}</div>
+          </div>
+          ${icon("ChevronRight",16,"#B4AC90")}
+        </div>
+        <div style="font-size:11px;color:#8A8368;margin-top:10px;">${j.postedAgo}</div>
+      </div>`).join("")}
+    ${jobsCompany.length === 0 ? `<div style="text-align:center;color:#8A8368;font-size:13px;padding:40px 0;">No updates yet.</div>` : ""}
+  </div>`;
+}
+
+/* ================= POLICIES ================= */
+function screenPolicies() {
+  const sections = [
+    { title: "Community Guidelines", body: "Be honest about your skills, experience and availability. Misrepresenting who you are, or posting fake jobs or fake worker profiles, is not allowed and listings may be removed." },
+    { title: "Safety & Payments", body: "KaamSetu does not process payments and is not involved in the work itself. Agree on pricing directly with the other person before work begins, and meet in safe, public or verified locations where possible." },
+    { title: "Data & Privacy", body: "This is a prototype with no backend server. Your profile, resume and any jobs you post are stored only in your own browser's local storage — nothing is uploaded anywhere or shared with a company database." },
+    { title: "How booking works", body: "Booking a worker is instant — pick a category, choose someone available nearby, and send a request. There's no posting-and-waiting step for local trades; Company Jobs is the only section with a formal apply-and-review process." },
+    { title: "Terms of Use", body: "KaamSetu is currently a demonstration product built to test whether this idea is worth pursuing further. Features, data handling and availability may change or reset at any time." },
+  ];
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">Policies &amp; Guidelines</h2>
+    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 22px;">The basics of how KaamSetu works, in plain language.</p>
+    ${sections.map(s => `
+      <div class="card">
+        <div style="font-family:'Fraunces',serif;font-weight:600;font-size:15.5px;color:#1B1D2A;margin-bottom:8px;">${s.title}</div>
+        <p style="font-size:13.5px;color:#5B6B80;line-height:1.6;margin:0;">${s.body}</p>
+      </div>`).join("")}
+  </div>`;
+}
+
+/* ================= FOOTER ================= */
+function footer() {
+  return `<div class="footer">
+    <span>© 2026 KaamSetu · Hyperlocal work marketplace, Assam</span>
+    <span style="display:flex;gap:16px;">
+      <span class="tap" onclick="go('policies')">Policies</span>
+      <span class="tap" onclick="go('jobUpdates')">Job Updates</span>
+    </span>
+  </div>`;
+}
+
+/* ================= ROUTER / RENDER ================= */
+function renderAll() {
+  renderHeader();
+  const screens = {
+    home: screenHome, workers: screenWorkers, workerProfile: screenWorkerProfile, confirmBooking: screenConfirmBooking,
+    companyJobs: screenCompanyJobs, companyJobDetail: screenCompanyJobDetail, companyJobApplied: screenCompanyJobApplied,
+    postCompanyJob: screenPostCompanyJob, companyJobPosted: screenCompanyJobPosted,
+    profile: screenProfile, profileSaved: screenProfileSaved,
+    jobUpdates: screenJobUpdates, policies: screenPolicies,
+  };
+  document.getElementById("page").innerHTML = (screens[state.screen] || screenHome)();
+  renderDrawer();
+
+  clearInterval(slideTimer);
+  if (state.screen === "home") {
+    slideTimer = setInterval(() => {
+      state.slideIndex = (state.slideIndex + 1) % SLIDES.length;
+      renderSlides();
+    }, 4200);
+  }
+}
+renderAll();
+</script>
+</body>
+</html>
