@@ -50,6 +50,20 @@
   }
   .nav-link:hover { background: rgba(251,247,240,0.08); color: #FBF7F0; }
   .nav-link.active { background: rgba(251,247,240,0.12); color: #F2A93B; }
+  .nav-item-wrap { position: relative; }
+  .nav-item-wrap:hover .nav-dropdown { display: flex; }
+  .nav-link .chev { transition: transform 0.15s ease; }
+  .nav-item-wrap:hover .nav-link .chev { transform: rotate(180deg); }
+  .nav-dropdown {
+    display: none; flex-direction: column; position: absolute; top: calc(100% + 6px); left: 0;
+    background: #FFFFFF; border: 1px solid #E4DCC9; border-radius: 12px; padding: 6px; min-width: 200px;
+    box-shadow: 0 14px 32px rgba(27,29,42,0.16); z-index: 60;
+  }
+  .nav-dropdown-item {
+    font-size: 13px; font-weight: 600; color: #1B1D2A; padding: 10px 12px; border-radius: 8px; cursor: pointer;
+    white-space: nowrap; display: flex; align-items: center; gap: 9px;
+  }
+  .nav-dropdown-item:hover { background: #F4F1EA; }
   .header-right { display: flex; align-items: center; gap: 8px; }
   .icon-btn {
     background: transparent; border: 1px solid rgba(251,247,240,0.3); color: #FBF7F0;
@@ -115,16 +129,23 @@
   .stat-item b { color: #F2A93B; font-size: 14px; }
 
   .section-label { font-size: 12px; font-weight: 700; color: #8A8368; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px; }
-  .explore-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  @media (max-width: 900px) { .explore-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 480px) { .explore-grid { grid-template-columns: 1fr; } }
+  .explore-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
   .explore-card { background: #FFFFFF; border: 1px solid #E4DCC9; border-radius: 14px; padding: 20px; cursor: pointer; text-align: left; }
   .explore-card:hover { border-color: #B4AC90; }
 
-  .cat-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+  .cat-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 16px; }
   @media (max-width: 900px) { .cat-grid { grid-template-columns: repeat(4, 1fr); } }
   @media (max-width: 560px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } }
-  .cat-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; background: #FFFFFF; border: 1px dashed #D8CFB8; border-radius: 12px; padding: 16px 6px; cursor: pointer; }
+  .cat-tile {
+    display: flex; flex-direction: column; align-items: center; gap: 12px; background: #FFFFFF;
+    border: 1px solid #E9E1D0; border-radius: 18px; padding: 24px 10px; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(27,29,42,0.05); transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .cat-tile:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(27,29,42,0.10); border-color: #D8CFB8; }
+  .cat-emoji-circle {
+    width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(160deg, #FBF0DC, #F5E2BC);
+    display: flex; align-items: center; justify-content: center; font-size: 28px; line-height: 1;
+  }
 
   .card { background: #FFFFFF; border: 1px solid #E4DCC9; border-radius: 14px; padding: 18px; margin-bottom: 12px; }
   .avatar {
@@ -161,6 +182,13 @@
   .footer { border-top: 1px solid #E4DCC9; padding: 30px 5vw; margin-top: 40px; font-size: 12.5px; color: #8A8368; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
   .spinner { width: 40px; height: 40px; border: 3px solid #E4DCC9; border-top-color: #D9502D; border-radius: 50%; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .tick-wrap { width: 76px; height: 76px; margin: 0 auto 22px; }
+  .tick-bg { transform-origin: center; animation: tickPop 0.4s ease both; }
+  .tick-circle { stroke-dasharray: 220; stroke-dashoffset: 220; animation: drawCircle 0.5s ease forwards 0.05s; }
+  .tick-check { stroke-dasharray: 46; stroke-dashoffset: 46; animation: drawCheck 0.3s ease forwards 0.5s; }
+  @keyframes tickPop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes drawCircle { to { stroke-dashoffset: 0; } }
+  @keyframes drawCheck { to { stroke-dashoffset: 0; } }
   .skill-tag { display: inline-flex; align-items: center; background: #FBF0DC; color: #B87C1E; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 20px; margin: 3px 4px 3px 0; }
 
   @media (max-width: 640px) {
@@ -196,6 +224,7 @@ const ICONS = {
   PlusCircle: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
   ShieldCheck: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
   ChevronRight: '<path d="m9 18 6-6-6-6"/>',
+  ChevronDown: '<path d="m6 9 6 6 6-6"/>',
   Menu: '<line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>',
   X: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   User: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
@@ -203,7 +232,12 @@ const ICONS = {
   Upload: '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
   Camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
   Newspaper: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>',
-  Scroll: '<path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/>'
+  Scroll: '<path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/>',
+  Megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  Sparkle: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0Z"/>',
+  Bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
+  Crown: '<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>',
+  FileText: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>'
 };
 function icon(name, size, color, extra) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;${extra||''}">${ICONS[name]}</svg>`;
@@ -220,16 +254,16 @@ const store = {
 
 /* ================= DATA ================= */
 const CATEGORIES = [
-  { id: "electrician", name: "Electrician", icon: "Zap" },
-  { id: "plumber", name: "Plumber", icon: "Wrench" },
-  { id: "carpenter", name: "Carpenter", icon: "Hammer" },
-  { id: "cook", name: "Cook", icon: "ChefHat" },
-  { id: "baker", name: "Bakery worker", icon: "Cookie" },
-  { id: "cleaner", name: "Cleaner", icon: "Sparkles" },
-  { id: "delivery", name: "Delivery", icon: "Truck" },
+  { id: "electrician", name: "Electrician", icon: "Zap", emoji: "⚡" },
+  { id: "plumber", name: "Plumber", icon: "Wrench", emoji: "🚰" },
+  { id: "carpenter", name: "Carpenter", icon: "Hammer", emoji: "🪚" },
+  { id: "cook", name: "Cook", icon: "ChefHat", emoji: "👨‍🍳" },
+  { id: "baker", name: "Bakery worker", icon: "Cookie", emoji: "🍞" },
+  { id: "cleaner", name: "Cleaner", icon: "Sparkles", emoji: "🧹" },
+  { id: "delivery", name: "Delivery", icon: "Truck", emoji: "🚚" },
 ];
 
-const WORKERS = {
+const DEFAULT_WORKERS = {
   electrician: [
     { id: "e1", name: "Ali Ahmed", exp: 4, rate: 300, rating: 4.8, jobs: 62, distance: 1.2, verified: true, available: true, desc: "Household wiring, fan and switchboard repair, meter fitting." },
     { id: "e2", name: "Raju Boro", exp: 6, rate: 350, rating: 4.7, jobs: 91, distance: 2.1, verified: true, available: true, desc: "Industrial and home wiring. Certified ITI electrician." },
@@ -248,6 +282,7 @@ const WORKERS = {
   cleaner: [ { id: "cl1", name: "Mina Kalita", exp: 4, rate: 220, rating: 4.6, jobs: 89, distance: 1.1, verified: true, available: true, desc: "Home deep cleaning, bathroom and kitchen scrubbing." } ],
   delivery: [ { id: "d1", name: "Anup Payeng", exp: 2, rate: 150, rating: 4.5, jobs: 210, distance: 0.6, verified: true, available: true, desc: "Bike delivery, same-day pickup and drop." } ],
 };
+let WORKERS = store.getJSON("kaamsetu_workers", DEFAULT_WORKERS);
 
 const DEFAULT_COMPANY_JOBS = [
   { id: "cj1", jobTitle: "Junior MES Data Analyst", companyName: "TSAT Jagiroad", department: "Manufacturing Operations", employmentType: "Full-time", location: "Jagiroad, Assam", salaryRange: "₹3.2L - ₹4.5L /year", experience: "0-2 years", deadline: "2026-08-15", postedAgo: "4 days ago", desc: "Support daily production data reporting and dashboards for the plant floor. Excel and SQL required, Power BI a plus." },
@@ -264,6 +299,10 @@ const SLIDES = [
 /* ================= STATE ================= */
 let jobsCompany = store.getJSON("kaamsetu_company_jobs", DEFAULT_COMPANY_JOBS);
 let profile = store.getJSON("kaamsetu_profile", null);
+let isPremium = store.getJSON("kaamsetu_premium", false);
+let premiumTier = store.get("kaamsetu_premium_tier") || null;
+let savedJobIds = store.getJSON("kaamsetu_saved_jobs", []);
+let myApplications = store.getJSON("kaamsetu_applications", []);
 
 let state = {
   screen: "home",
@@ -273,8 +312,10 @@ let state = {
   location: "",
   selectedWorker: null,
   selectedCompanyJob: null,
-  postCompanyForm: { companyName: "", jobTitle: "", department: "", employmentType: "Full-time", location: "", salaryRange: "", experience: "", deadline: "", desc: "", contactEmail: "" },
+  postCompanyForm: { companyName: "", jobTitle: "", department: "", employmentType: "Full-time", location: "", salaryRange: "", experience: "", deadline: "", desc: "", contactEmail: "", featured: false, urgent: false },
   profileForm: profile ? { ...profile } : { name: "", phone: "", email: "", location: "", skills: "", experience: "", bio: "", photoData: "", photoName: "", resumeData: "", resumeName: "" },
+  workerForm: { name: "", category: "electrician", phone: "", exp: "", rate: "", desc: "", photoData: "", photoName: "" },
+  otherForm: { description: "", name: "", phone: "", location: "" },
   pendingApply: null,
   slideIndex: 0,
 };
@@ -284,6 +325,7 @@ let slideTimer = null;
 function initials(name) { return (name||"?").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase(); }
 function catName(id) { return (CATEGORIES.find(c => c.id === id) || {}).name || ""; }
 function starRow(rating) {
+  if (rating === null || rating === undefined) return `<span style="font-size:11px;font-weight:700;color:#4C7A5E;background:#EAF3DE;padding:2px 8px;border-radius:10px;">New</span>`;
   return `<span style="display:inline-flex;align-items:center;gap:2px;color:#B87C1E">${icon("Star",13,"#B87C1E","fill:#F2A93B")}<span style="font-size:13px;font-weight:600">${rating}</span></span>`;
 }
 function snapshot() {
@@ -308,16 +350,31 @@ function backLink() {
   return `<div class="back-link tap" onclick="goBack()">${icon("ArrowLeft",15,"#5B6B80")} Back</div>`;
 }
 function toggleDrawer(v) { state.drawerOpen = v; renderDrawer(); }
+function openComingSoon(title, desc) { go("comingSoon", { comingSoonTitle: title, comingSoonDesc: desc }); }
 
 function loadingScreen(text) {
   return `<div class="confirm-wrap"><div class="spinner" style="margin-bottom:20px;"></div><div style="font-family:'Fraunces',serif;font-weight:600;font-size:17px;color:#1B1D2A;">${text}</div></div>`;
+}
+function successTick() {
+  return `<svg class="tick-bg" viewBox="0 0 76 76" width="76" height="76">
+    <circle class="tick-circle" cx="38" cy="38" r="33" fill="none" stroke="#4C7A5E" stroke-width="4.5" stroke-linecap="round"/>
+    <path class="tick-check" d="M22 39l11 11 21-23" fill="none" stroke="#4C7A5E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+function successScreen(title, message, buttonHtml) {
+  return `<div class="confirm-wrap">
+    <div class="tick-wrap">${successTick()}</div>
+    <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#1B1D2A;">${title}</div>
+    <p style="font-size:13.5px;color:#5B6B80;margin-top:8px;line-height:1.6;max-width:340px;">${message}</p>
+    ${buttonHtml || ""}
+  </div>`;
 }
 function goWithLoading(screen, patch, text, duration) {
   pushSnapshot();
   clearInterval(slideTimer);
   document.getElementById("page").innerHTML = loadingScreen(text);
   window.scrollTo({ top: 0 });
-  setTimeout(() => { if (patch) Object.assign(state, patch); state.screen = screen; renderAll(); }, duration || 700);
+  setTimeout(() => { if (patch) Object.assign(state, patch); state.screen = screen; renderAll(); }, duration || 1100);
 }
 
 function openCategory(id) {
@@ -332,15 +389,49 @@ function openCategory(id) {
   clearInterval(slideTimer);
   document.getElementById("page").innerHTML = loadingScreen("Finding workers near you...");
   window.scrollTo({ top: 0 });
-  setTimeout(() => { state.category = id; state.screen = "workers"; renderAll(); }, 600);
+  setTimeout(() => { state.category = id; state.screen = "workers"; renderAll(); }, 1100);
 }
 function openWorker(w) { go("workerProfile", { selectedWorker: w }); }
 function bookWorker() {
-  goWithLoading("confirmBooking", null, "Sending your booking request...", 700);
+  goWithLoading("confirmBooking", null, "Sending your booking request...", 1200);
 }
 function setLocation(val) { state.location = val; }
 function updatePostCompany(key, val) { state.postCompanyForm[key] = val; }
 function updateProfileForm(key, val) { state.profileForm[key] = val; }
+function updateWorkerForm(key, val) { state.workerForm[key] = val; }
+function handleWorkerFileChange(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) { state.workerForm.photoData = e.target.result; state.workerForm.photoName = file.name; renderAll(); };
+  reader.readAsDataURL(file);
+}
+function publishWorker() {
+  const f = state.workerForm;
+  if (!f.name || !f.phone || !f.rate) { alert("Please add your name, phone number and hourly rate."); return; }
+  if (!WORKERS[f.category]) WORKERS[f.category] = [];
+  WORKERS[f.category].unshift({
+    id: "w" + Date.now(), name: f.name, exp: Number(f.exp) || 0, rate: Number(f.rate) || 0,
+    rating: null, jobs: 0, distance: +(Math.random() * 4 + 0.3).toFixed(1),
+    verified: false, available: true, desc: f.desc || "New on KaamSetu.",
+    photoData: f.photoData || "",
+  });
+  store.setJSON("kaamsetu_workers", WORKERS);
+  const cat = f.category;
+  state.workerForm = { name: "", category: "electrician", phone: "", exp: "", rate: "", desc: "", photoData: "", photoName: "" };
+  goWithLoading("workerRegistered", { category: cat }, "Adding you to the directory...", 1300);
+}
+
+function updateOtherForm(key, val) { state.otherForm[key] = val; }
+function submitOtherRequest() {
+  const f = state.otherForm;
+  if (!f.description || !f.phone) { alert("Please describe what you need and add a phone number."); return; }
+  const requests = store.getJSON("kaamsetu_other_requests", []);
+  requests.unshift({ id: "or" + Date.now(), ...f, submittedAgo: "Just now" });
+  store.setJSON("kaamsetu_other_requests", requests);
+  state.otherForm = { description: "", name: "", phone: "", location: "" };
+  goWithLoading("otherRequestSent", null, "Sending your request...", 1000);
+}
+
 function renderSlides() {
   const track = document.getElementById("slide-track");
   const dots = document.getElementById("slide-dots");
@@ -353,10 +444,10 @@ function goToSlide(i) { state.slideIndex = i; renderSlides(); }
 function publishCompanyJob() {
   const f = state.postCompanyForm;
   if (!f.companyName || !f.jobTitle || !f.location) { alert("Please fill in company name, job title and location."); return; }
-  jobsCompany.unshift({ id: "cj" + (jobsCompany.length + Date.now()), jobTitle: f.jobTitle, companyName: f.companyName, department: f.department, employmentType: f.employmentType, location: f.location, salaryRange: f.salaryRange || "Not disclosed", experience: f.experience || "Not specified", deadline: f.deadline || "Open", postedAgo: "Just now", desc: f.desc || "No description added." });
+  jobsCompany.unshift({ id: "cj" + (jobsCompany.length + Date.now()), jobTitle: f.jobTitle, companyName: f.companyName, department: f.department, employmentType: f.employmentType, location: f.location, salaryRange: f.salaryRange || "Not disclosed", experience: f.experience || "Not specified", deadline: f.deadline || "Open", postedAgo: "Just now", desc: f.desc || "No description added.", featured: !!f.featured, urgent: !!f.urgent });
   store.setJSON("kaamsetu_company_jobs", jobsCompany);
-  state.postCompanyForm = { companyName: "", jobTitle: "", department: "", employmentType: "Full-time", location: "", salaryRange: "", experience: "", deadline: "", desc: "", contactEmail: "" };
-  go("companyJobPosted");
+  state.postCompanyForm = { companyName: "", jobTitle: "", department: "", employmentType: "Full-time", location: "", salaryRange: "", experience: "", deadline: "", desc: "", contactEmail: "", featured: false, urgent: false };
+  goWithLoading("companyJobPosted", null, "Publishing job listing...", 1000);
 }
 
 function handleFileChange(file, key) {
@@ -370,6 +461,11 @@ function handleFileChange(file, key) {
   reader.readAsDataURL(file);
 }
 
+function recordApplication(job) {
+  myApplications.unshift({ id: "app" + Date.now(), jobId: job.id, jobTitle: job.jobTitle, companyName: job.companyName, appliedAgo: "Just now", status: "Under review" });
+  store.setJSON("kaamsetu_applications", myApplications);
+}
+
 function saveProfile() {
   const f = state.profileForm;
   if (!f.name || !f.phone) { alert("Please add at least your name and phone number."); return; }
@@ -377,33 +473,56 @@ function saveProfile() {
   store.setJSON("kaamsetu_profile", profile);
   if (state.pendingApply) {
     const job = state.pendingApply; state.pendingApply = null;
-    goWithLoading("companyJobApplied", { selectedCompanyJob: job }, "Submitting your application...", 800);
+    recordApplication(job);
+    goWithLoading("companyJobApplied", { selectedCompanyJob: job }, "Submitting your application...", 1200);
   } else {
-    go("profileSaved");
+    goWithLoading("profileSaved", null, "Saving your profile...", 900);
   }
 }
 
 function requireProfileThenApplyCompany(job) {
   if (!profile) { state.pendingApply = job; go("profile"); }
-  else { goWithLoading("companyJobApplied", { selectedCompanyJob: job }, "Submitting your application...", 800); }
+  else { recordApplication(job); goWithLoading("companyJobApplied", { selectedCompanyJob: job }, "Submitting your application...", 1200); }
+}
+
+function isJobSaved(id) { return savedJobIds.includes(id); }
+function toggleSaveJob(id) {
+  if (isJobSaved(id)) savedJobIds = savedJobIds.filter(x => x !== id);
+  else savedJobIds.unshift(id);
+  store.setJSON("kaamsetu_saved_jobs", savedJobIds);
+  renderAll();
+}
+
+function upgradePlan(tier, label) {
+  goWithLoading("planUpgraded", { planJustUpgraded: label }, "Processing your upgrade...", 1300);
+  setTimeout(() => { isPremium = true; premiumTier = tier; store.setJSON("kaamsetu_premium", true); store.set("kaamsetu_premium_tier", tier); }, 1300);
 }
 
 /* ================= HEADER ================= */
 function renderHeader() {
   const el = document.getElementById("site-header");
   const navItem = (label, screen) => `<span class="nav-link tap ${state.screen===screen?"active":""}" onclick="go('${screen}')">${label}</span>`;
+  const dropItem = (icon_name, label, screen) => `<div class="nav-dropdown-item tap" onclick="go('${screen}')">${icon(icon_name,15,"#1F3A5F")} ${label}</div>`;
+  const navGroup = (label, screens, items) => `
+    <div class="nav-item-wrap">
+      <span class="nav-link tap ${screens.includes(state.screen)?"active":""}">${label} <span class="chev" style="display:inline-flex;vertical-align:-2px;margin-left:2px;">${icon("ChevronDown",13,"#C7D3E3")}</span></span>
+      <div class="nav-dropdown">${items}</div>
+    </div>`;
   el.innerHTML = `
     <div class="logo-wrap tap" onclick="go('home')">
       <span class="brand">KaamSetu</span><span class="script">কাম সেতু</span>
     </div>
     <div class="nav-links">
       ${navItem("Home","home")}
-      ${navItem("Book a Worker","workers")}
-      ${navItem("Company Jobs","companyJobs")}
-      ${navItem("Job Updates","jobUpdates")}
+      ${navGroup("Jobs", ["companyJobs","govtJobs","companyJobDetail"], dropItem("Briefcase","Private Jobs","companyJobs") + dropItem("Building2","Government Jobs","govtJobs"))}
+      ${navGroup("Services", ["workers","becomeWorker"], dropItem("Zap","Book a Worker","workers") + dropItem("PlusCircle","List Your Services","becomeWorker"))}
+      ${navGroup("Updates", ["jobUpdates","govtNotices"], dropItem("Megaphone","Govt Notifications","govtNotices") + dropItem("Newspaper","Career & Job Updates","jobUpdates"))}
     </div>
     <div class="header-right">
-      <button class="icon-btn" title="My profile" onclick="go('profile')">${icon("User",18,"#FBF7F0")}</button>
+      <button class="icon-btn" title="${isPremium ? "My profile (Premium)" : "My profile"}" onclick="go('profile')" style="position:relative;">
+        ${icon("User",18,"#FBF7F0")}
+        ${isPremium ? `<span style="position:absolute;top:-4px;right:-4px;background:#F2A93B;border-radius:50%;width:15px;height:15px;display:flex;align-items:center;justify-content:center;">${icon("Crown",9,"#1B1D2A")}</span>` : ""}
+      </button>
       <button class="icon-btn" title="Menu" onclick="toggleDrawer(true)">${icon("Menu",18,"#FBF7F0")}</button>
     </div>
   `;
@@ -424,13 +543,21 @@ function renderDrawer() {
       <div class="drawer-link tap" onclick="toggleDrawer(false);go('home')">${icon("Search",17,"#1F3A5F")} Home</div>
       <div class="drawer-link tap" onclick="toggleDrawer(false);go('workers')">${icon("Zap",17,"#1F3A5F")} Book a Worker</div>
       <div class="drawer-link tap" onclick="toggleDrawer(false);go('companyJobs')">${icon("Building2",17,"#1F3A5F")} Company Jobs</div>
-      <div class="drawer-section-label">Get updates</div>
+      <div class="drawer-section-label">Updates</div>
       <div class="drawer-link tap" onclick="toggleDrawer(false);go('jobUpdates')">${icon("Newspaper",17,"#1F3A5F")} Job Updates</div>
-      <div class="drawer-link tap" onclick="toggleDrawer(false);go('policies')">${icon("Scroll",17,"#1F3A5F")} Policies &amp; Guidelines</div>
+      <div class="drawer-link tap" onclick="toggleDrawer(false);go('govtNotices')">${icon("Megaphone",17,"#1F3A5F")} Important Notifications</div>
+      <div class="drawer-section-label">About</div>
+      <div class="drawer-link tap" onclick="toggleDrawer(false);go('policies')">${icon("Scroll",17,"#1F3A5F")} Guidelines</div>
+      <div class="drawer-section-label">Premium</div>
+      <div class="drawer-link tap" onclick="toggleDrawer(false);go('plans')">${icon("Sparkle",17,"#1F3A5F")} Plans &amp; Pricing ${isPremium ? "<span style='color:#4C7A5E;font-size:11px;margin-left:6px;font-weight:700;'>· Premium</span>" : ""}</div>
+      <div class="drawer-section-label">For tradespeople</div>
+      <div class="drawer-link tap" onclick="toggleDrawer(false);go('becomeWorker')">${icon("Zap",17,"#1F3A5F")} List your services (electrician, plumber, etc.)</div>
       <div class="drawer-section-label">For companies</div>
       <div class="drawer-link tap" onclick="toggleDrawer(false);go('postCompanyJob')">${icon("PlusCircle",17,"#1F3A5F")} Post a company job</div>
       <div class="drawer-section-label">Account</div>
       <div class="drawer-link tap" onclick="toggleDrawer(false);go('profile')">${icon("User",17,"#1F3A5F")} My profile ${profile ? "" : "<span style='color:#D9502D;font-size:11px;margin-left:6px;'>· not set up</span>"}</div>
+      <div class="drawer-link tap" onclick="toggleDrawer(false);go('savedJobs')">${icon("Bookmark",17,"#1F3A5F")} Saved jobs</div>
+      <div class="drawer-link tap" onclick="toggleDrawer(false);go('myApplications')">${icon("FileText",17,"#1F3A5F")} My applications</div>
       <div style="margin-top:auto;padding-top:20px;border-top:1px solid #E4DCC9;font-size:11.5px;color:#8A8368;">
         KaamSetu is a prototype. All data is stored only in this browser.
       </div>
@@ -448,11 +575,30 @@ function slideMarkup(s, i) {
 }
 
 function screenHome() {
-  const cats = CATEGORIES.map(cat => `
-    <div class="cat-tile tap" onclick="openCategory('${cat.id}')">
-      <div style="width:40px;height:40px;border-radius:50%;background:#FBF0DC;display:flex;align-items:center;justify-content:center;">${icon(cat.icon,19,"#B87C1E")}</div>
-      <span style="font-size:11.5px;font-weight:600;color:#1B1D2A;text-align:center;line-height:1.2;">${cat.name}</span>
+  const NAV_SECTIONS = [
+    { emoji: "💼", label: "Private Jobs", action: "go('companyJobs')" },
+    { emoji: "🏛️", label: "Government Jobs", action: "go('govtJobs')" },
+    { emoji: "📢", label: "Government Policies & Schemes", action: "go('govtNotices')" },
+    { emoji: "📚", label: "Courses & Skill Development", action: "go('courses')" },
+    { emoji: "🤝", label: "Professional Networking", action: "openComingSoon('Professional Networking','Connect with other professionals, build your network, and grow your career. This feature is on our roadmap.')" },
+    { emoji: "💬", label: "Business Community", action: "openComingSoon('Business Community','A space for entrepreneurs and business owners to discuss, collaborate and support each other. Coming soon.')" },
+    { emoji: "🏢", label: "Companies Hiring", action: "go('companiesHiring')" },
+    { emoji: "🛠️", label: "Local Services", action: "go('workers')" },
+    { emoji: "🎯", label: "Career Guidance", action: "go('careerGuidance')" },
+    { emoji: "📰", label: "News & Updates", action: "go('jobUpdates')" },
+  ];
+  const navTiles = NAV_SECTIONS.map(s => `
+    <div class="cat-tile tap" onclick="${s.action}">
+      <div class="cat-emoji-circle">${s.emoji}</div>
+      <span style="font-size:12px;font-weight:600;color:#1B1D2A;text-align:center;line-height:1.2;">${s.label}</span>
     </div>`).join("");
+
+  const trustItems = [
+    { label: "Verified Workers", icon: "ShieldCheck" },
+    { label: "No Middleman", icon: "CheckCircle2" },
+    { label: "Same-day Booking", icon: "Clock" },
+    { label: "Assam Based", icon: "MapPin" },
+  ];
 
   return `<div class="fadeIn">
     <div id="home-hero">
@@ -490,6 +636,12 @@ function screenHome() {
       </div></div>
     </div>
 
+    <div style="background:#FFFFFF;border-bottom:1px solid #E4DCC9;padding:20px 5vw;">
+      <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px 32px;">
+        ${trustItems.map(t => `<div style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:#1B1D2A;">${icon(t.icon,17,"#4C7A5E")}${t.label}</div>`).join("")}
+      </div>
+    </div>
+
     <div class="wrap" style="padding:44px 5vw;">
       <div class="section-label">Explore KaamSetu</div>
       <div class="explore-grid" style="margin-bottom:40px;">
@@ -508,15 +660,15 @@ function screenHome() {
           <div style="font-family:'Fraunces',serif;font-weight:600;font-size:15.5px;margin-top:10px;">Job Updates</div>
           <div style="font-size:12.5px;color:#5B6B80;margin-top:4px;">Newest company postings, in one feed</div>
         </div>
-        <div class="explore-card tap" onclick="go('profile')">
-          ${icon("User",22,"#B87C1E")}
-          <div style="font-family:'Fraunces',serif;font-weight:600;font-size:15.5px;margin-top:10px;">My profile</div>
-          <div style="font-size:12.5px;color:#5B6B80;margin-top:4px;">Resume, skills &amp; contact details</div>
+        <div class="explore-card tap" onclick="go('becomeWorker')">
+          ${icon("Zap",22,"#B87C1E")}
+          <div style="font-family:'Fraunces',serif;font-weight:600;font-size:15.5px;margin-top:10px;">List your services</div>
+          <div style="font-size:12.5px;color:#5B6B80;margin-top:4px;">Electrician, plumber &amp; more — register once</div>
         </div>
       </div>
 
-      <div class="section-label">Categories</div>
-      <div class="cat-grid">${cats}</div>
+      <div class="section-label">Explore more on KaamSetu</div>
+      <div class="cat-grid">${navTiles}</div>
     </div>
     ${footer()}
   </div>`;
@@ -528,10 +680,14 @@ function screenWorkers() {
   if (!state.category) {
     body = `<div class="cat-grid" style="grid-template-columns:repeat(4,1fr);">
       ${CATEGORIES.map(cat => `
-        <div class="cat-tile tap" style="flex-direction:row;justify-content:flex-start;padding:14px;" onclick="openCategory('${cat.id}')">
-          ${icon(cat.icon,18,"#B87C1E")}
-          <span style="font-size:13px;font-weight:600;color:#1B1D2A;">${cat.name}</span>
+        <div class="cat-tile tap" onclick="openCategory('${cat.id}')">
+          <div class="cat-emoji-circle">${cat.emoji}</div>
+          <span style="font-size:12px;font-weight:600;color:#1B1D2A;text-align:center;">${cat.name}</span>
         </div>`).join("")}
+      <div class="cat-tile tap" onclick="go('otherRequest')">
+        <div class="cat-emoji-circle" style="background:linear-gradient(160deg,#EAF0F7,#D9E3EF);">💬</div>
+        <span style="font-size:12px;font-weight:600;color:#1B1D2A;text-align:center;">Something else</span>
+      </div>
     </div>`;
   } else {
     const list = (WORKERS[state.category] || []).slice().sort((a,b) => a.distance - b.distance);
@@ -543,7 +699,7 @@ function screenWorkers() {
       ${list.map(w => `
         <div onclick='openWorker(${JSON.stringify(w).replace(/'/g,"&apos;")})' class="card tap" style="display:flex;gap:12px;cursor:pointer;margin-bottom:0;">
           <div style="position:relative;flex-shrink:0;">
-            <div class="avatar" style="width:48px;height:48px;font-size:14px;">${initials(w.name)}</div>
+            <div class="avatar" style="width:48px;height:48px;font-size:14px;">${w.photoData ? `<img src="${w.photoData}">` : initials(w.name)}</div>
             ${w.available ? `<span style="position:absolute;bottom:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#4C7A5E;border:2px solid #FFFFFF;animation:pulseDot 1.6s infinite;"></span>` : ""}
           </div>
           <div style="flex:1;min-width:0;">
@@ -560,12 +716,23 @@ function screenWorkers() {
         </div>`).join("")}
       </div>
       ${list.length === 0 ? `<div style="text-align:center;color:#8A8368;font-size:13px;padding:40px 0;">No workers listed nearby yet.</div>` : ""}
+      <div class="card tap" onclick="go('becomeWorker')" style="text-align:center;border-style:dashed;margin-top:6px;">
+        <span style="font-size:13px;font-weight:600;color:#1F3A5F;">Are you a ${catName(state.category).toLowerCase()}? List your services here →</span>
+      </div>
     `;
   }
   return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
     ${backLink()}
     <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">${state.category ? catName(state.category) : "Book a worker"}</h2>
-    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 24px;">${state.category ? "Pick someone available near you and book instantly." : "Choose a category to see nearby workers."}</p>
+    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 18px;">${state.category ? "Pick someone available near you and book instantly." : "Choose a category to see nearby workers."}</p>
+    <div class="card tap" onclick="go('postCompanyJob')" style="display:flex;align-items:center;gap:14px;border-style:dashed;margin-bottom:20px;">
+      ${icon("Building2",20,"#1F3A5F")}
+      <div style="flex:1;">
+        <div style="font-weight:600;font-size:13.5px;color:#1B1D2A;">Need to hire for your company instead?</div>
+        <div style="font-size:12px;color:#5B6B80;margin-top:2px;">Click here to post a structured job listing for your business.</div>
+      </div>
+      ${icon("ChevronRight",16,"#B4AC90")}
+    </div>
     ${body}
   </div>`;
 }
@@ -576,7 +743,7 @@ function screenWorkerProfile() {
     ${backLink()}
     <div class="card" style="padding:24px;">
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-        <div class="avatar" style="width:64px;height:64px;font-size:20px;">${initials(w.name)}</div>
+        <div class="avatar" style="width:64px;height:64px;font-size:20px;">${w.photoData ? `<img src="${w.photoData}">` : initials(w.name)}</div>
         <div>
           <div style="display:flex;align-items:center;gap:6px;">
             <span style="font-family:'Fraunces',serif;font-weight:600;font-size:18px;color:#1B1D2A;">${w.name}</span>
@@ -609,7 +776,7 @@ function screenWorkerProfile() {
 function screenConfirmBooking() {
   const w = state.selectedWorker;
   return `<div class="confirm-wrap">
-    <div class="check-circle">${icon("CheckCircle2",30,"#3B6D11")}</div>
+    <div class="tick-wrap">${successTick()}</div>
     <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#1B1D2A;">Request sent</div>
     <p style="font-size:13.5px;color:#5B6B80;margin-top:8px;line-height:1.6;max-width:340px;">${w.name} will accept or decline shortly. You'll get their number once they accept.</p>
     <div class="card" style="text-align:left;margin-top:22px;width:100%;max-width:360px;">
@@ -632,16 +799,29 @@ function screenCompanyJobs() {
       </div>
       <button onclick="go('postCompanyJob')" class="btn tap primary-btn navy" style="white-space:nowrap;">${icon("Building2",15,"#FBF7F0","vertical-align:-3px;margin-right:6px;")}Post a company job</button>
     </div>
+
+    <div class="card tap" onclick="go('becomeWorker')" style="display:flex;align-items:center;gap:14px;border-style:dashed;margin-top:18px;">
+      ${icon("Zap",22,"#B87C1E")}
+      <div style="flex:1;">
+        <div style="font-weight:600;font-size:14px;color:#1B1D2A;">Electrician, plumber, cook or another trade?</div>
+        <div style="font-size:12.5px;color:#5B6B80;margin-top:2px;">Skip the formal applications — register once and get booked directly by customers nearby.</div>
+      </div>
+      ${icon("ChevronRight",16,"#B4AC90")}
+    </div>
     <div style="margin-top:18px;">
-      ${jobsCompany.map(j => `
-        <div onclick="state.selectedCompanyJob=${JSON.stringify(j).replace(/"/g,'&quot;')};go('companyJobDetail')" class="card tap">
+      ${jobsCompany.slice().sort((a,b) => (b.featured?1:0) - (a.featured?1:0)).map(j => `
+        <div onclick="state.selectedCompanyJob=${JSON.stringify(j).replace(/"/g,'&quot;')};go('companyJobDetail')" class="card tap" style="${j.featured ? "border-color:#F2A93B;box-shadow:0 0 0 1px #F2A93B33;" : ""}">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
             <div>
               <span class="pill company">${j.employmentType}</span>
+              ${j.featured ? `<span class="pill" style="background:#FBF0DC;color:#B87C1E;margin-left:6px;">★ Featured</span>` : ""}
+              ${j.urgent ? `<span class="pill" style="background:#FBE3D6;color:#D9502D;margin-left:6px;">Urgent Hiring</span>` : ""}
               <div style="font-weight:600;font-size:15px;color:#1B1D2A;margin-top:8px;">${j.jobTitle}</div>
               <div style="font-size:12.5px;color:#5B6B80;margin-top:3px;">${j.companyName} · ${j.location}</div>
             </div>
-            ${icon("ChevronRight",16,"#B4AC90")}
+            <button onclick="event.stopPropagation();toggleSaveJob('${j.id}')" class="icon-btn" style="border-color:#D8CFB8;color:${isJobSaved(j.id)?"#D9502D":"#5B6B80"};width:34px;height:34px;flex-shrink:0;">
+              ${icon("Bookmark",15, isJobSaved(j.id) ? "#D9502D" : "#5B6B80", isJobSaved(j.id) ? "fill:#D9502D;" : "")}
+            </button>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
             <span style="font-family:'JetBrains Mono',monospace;font-weight:600;font-size:13px;color:#1F3A5F;">${j.salaryRange}</span>
@@ -658,7 +838,14 @@ function screenCompanyJobDetail() {
   return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
     ${backLink()}
     <div class="card" style="padding:24px;">
-      <span class="pill company">${j.employmentType}</span>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <span class="pill company">${j.employmentType}</span>
+          ${j.featured ? `<span class="pill" style="background:#FBF0DC;color:#B87C1E;margin-left:6px;">★ Featured</span>` : ""}
+          ${j.urgent ? `<span class="pill" style="background:#FBE3D6;color:#D9502D;margin-left:6px;">Urgent Hiring</span>` : ""}
+        </div>
+        <button onclick="toggleSaveJob('${j.id}')" class="icon-btn" style="border-color:#D8CFB8;width:38px;height:38px;flex-shrink:0;">${icon("Bookmark",16, isJobSaved(j.id) ? "#D9502D" : "#5B6B80", isJobSaved(j.id) ? "fill:#D9502D;" : "")}</button>
+      </div>
       <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#1B1D2A;margin-top:12px;line-height:1.3;">${j.jobTitle}</div>
       <div style="font-size:13.5px;color:#5B6B80;margin-top:6px;">${j.companyName} ${j.department ? "· " + j.department : ""}</div>
       <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;">
@@ -677,9 +864,9 @@ function screenCompanyJobDetail() {
 function screenCompanyJobApplied() {
   const j = state.selectedCompanyJob;
   return `<div class="confirm-wrap">
-    <div class="check-circle">${icon("CheckCircle2",30,"#3B6D11")}</div>
-    <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#1B1D2A;">Application submitted</div>
-    <p style="font-size:13.5px;color:#5B6B80;margin-top:8px;line-height:1.6;max-width:340px;">Your profile and resume have been sent for <b>${j.jobTitle}</b> at ${j.companyName}.</p>
+    <div class="tick-wrap">${successTick()}</div>
+    <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#1B1D2A;">Thanks for applying!</div>
+    <p style="font-size:13.5px;color:#5B6B80;margin-top:8px;line-height:1.6;max-width:340px;">Your profile and resume have been sent for <b>${j.jobTitle}</b> at ${j.companyName}. We'll get back to you soon.</p>
     <button onclick="go('home')" class="btn tap secondary-btn" style="margin-top:24px;">Back to home</button>
   </div>`;
 }
@@ -713,6 +900,19 @@ function screenPostCompanyJob() {
       </div>
       <div><label class="field-label">Contact email</label><input class="field-input" value="${f.contactEmail}" oninput="updatePostCompany('contactEmail', this.value)" placeholder="hr@company.com"></div>
       <div><label class="field-label">Job description &amp; requirements</label><textarea class="field-input" rows="5" style="resize:none;font-family:inherit;" oninput="updatePostCompany('desc', this.value)" placeholder="Responsibilities, required skills, qualifications...">${f.desc}</textarea></div>
+
+      <div style="border-top:1px dashed #E4DCC9;padding-top:16px;">
+        <label class="field-label" style="margin-bottom:10px;">Add-ons</label>
+        <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #E4DCC9;border-radius:10px;margin-bottom:8px;cursor:pointer;">
+          <input type="checkbox" ${f.featured?"checked":""} onchange="updatePostCompany('featured', this.checked)">
+          <span style="font-size:13px;"><b>★ Featured Job Post</b> — shown at the top of Company Jobs and Job Updates</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #E4DCC9;border-radius:10px;cursor:pointer;">
+          <input type="checkbox" ${f.urgent?"checked":""} onchange="updatePostCompany('urgent', this.checked)">
+          <span style="font-size:13px;"><b>Urgent Hiring Badge</b> — flags the listing as an urgent opening</span>
+        </label>
+      </div>
+
       <button onclick="publishCompanyJob()" class="btn tap primary-btn navy" style="width:100%;">Publish company job</button>
     </div>
   </div>`;
@@ -720,7 +920,7 @@ function screenPostCompanyJob() {
 
 function screenCompanyJobPosted() {
   return `<div class="confirm-wrap">
-    <div class="check-circle">${icon("CheckCircle2",30,"#3B6D11")}</div>
+    <div class="tick-wrap">${successTick()}</div>
     <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#1B1D2A;">Company job posted</div>
     <p style="font-size:13.5px;color:#5B6B80;margin-top:8px;line-height:1.6;max-width:340px;">Job seekers can now find and apply to this role under Company Jobs.</p>
     <button onclick="go('companyJobs')" class="btn tap" style="margin-top:24px;padding:14px 26px;border-radius:11px;border:none;background:#1F3A5F;color:#FBF7F0;font-weight:600;font-size:14px;cursor:pointer;">View Company Jobs</button>
@@ -794,9 +994,94 @@ function renderProfileTagsPreview() {
 
 function screenProfileSaved() {
   return `<div class="confirm-wrap">
-    <div class="check-circle">${icon("CheckCircle2",30,"#3B6D11")}</div>
+    <div class="tick-wrap">${successTick()}</div>
     <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#1B1D2A;">Profile saved</div>
     <p style="font-size:13.5px;color:#5B6B80;margin-top:8px;line-height:1.6;max-width:340px;">You're ready to apply to jobs on Company Jobs.</p>
+    <button onclick="go('home')" class="btn tap secondary-btn" style="margin-top:24px;">Back to home</button>
+  </div>`;
+}
+
+/* ================= BECOME A WORKER (freelance pre-registration) ================= */
+function screenBecomeWorker() {
+  const f = state.workerForm;
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">List your services</h2>
+    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 4px;">For electricians, plumbers, cooks and other tradespeople. Register once with your skills and rate — customers can then find and book you directly under Book a Worker.</p>
+    <p class="field-hint" style="margin-bottom:22px;">This is separate from Company Jobs — there's no employer to apply to here, you're listing yourself as available.</p>
+
+    <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:18px;">
+      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+        <div class="avatar" style="width:64px;height:64px;font-size:18px;">
+          ${f.photoData ? `<img src="${f.photoData}">` : initials(f.name || "?")}
+        </div>
+        <div style="flex:1;min-width:200px;">
+          <label class="field-label">Photo</label>
+          <label class="upload-box tap" style="display:block;">
+            ${icon("Camera",18,"#5B6B80")}
+            <div style="font-size:12.5px;margin-top:4px;color:#5B6B80;">${f.photoName || "Click to upload a photo"}</div>
+            <input type="file" accept="image/*" style="display:none;" onchange="handleWorkerFileChange(this.files[0])">
+          </label>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div><label class="field-label">Full name *</label><input class="field-input" value="${f.name}" oninput="updateWorkerForm('name', this.value)" placeholder="Your name"></div>
+        <div><label class="field-label">Phone number *</label><input class="field-input" value="${f.phone}" oninput="updateWorkerForm('phone', this.value)" placeholder="+91 90000 00000"></div>
+      </div>
+      <div>
+        <label class="field-label">Category *</label>
+        <select class="field-input" onchange="updateWorkerForm('category', this.value)">
+          ${CATEGORIES.map(c => `<option value="${c.id}" ${f.category===c.id?"selected":""}>${c.emoji} ${c.name}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-grid">
+        <div><label class="field-label">Years of experience</label><input class="field-input" type="number" min="0" value="${f.exp}" oninput="updateWorkerForm('exp', this.value)" placeholder="3"></div>
+        <div><label class="field-label">Hourly rate (₹) *</label><input class="field-input" type="number" min="0" value="${f.rate}" oninput="updateWorkerForm('rate', this.value)" placeholder="300"></div>
+      </div>
+      <div><label class="field-label">Skills &amp; description</label><textarea class="field-input" rows="3" style="resize:none;font-family:inherit;" oninput="updateWorkerForm('desc', this.value)" placeholder="e.g. Household wiring, fan and switchboard repair, meter fitting">${f.desc}</textarea></div>
+
+      <button onclick="publishWorker()" class="btn tap primary-btn" style="width:100%;">List me as a worker</button>
+    </div>
+  </div>`;
+}
+
+function screenWorkerRegistered() {
+  return `<div class="confirm-wrap">
+    <div class="tick-wrap">${successTick()}</div>
+    <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#1B1D2A;">Thanks for applying!</div>
+    <p style="font-size:13.5px;color:#5B6B80;margin-top:8px;line-height:1.6;max-width:340px;">We'll get back to you soon. Once reviewed, customers looking for a ${catName(state.category)} nearby will be able to find and book you directly.</p>
+    <button onclick="go('workers')" class="btn tap" style="margin-top:24px;padding:14px 26px;border-radius:11px;border:none;background:#1F3A5F;color:#FBF7F0;font-weight:600;font-size:14px;cursor:pointer;">View your category</button>
+  </div>`;
+}
+
+/* ================= SOMETHING ELSE (general request intake) ================= */
+function screenOtherRequest() {
+  const f = state.otherForm;
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">Something else?</h2>
+    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 22px;">Not one of the usual trades? Tell us what you need and we'll try to find someone who can help.</p>
+    <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:16px;">
+      <div>
+        <label class="field-label">What do you need? *</label>
+        <textarea class="field-input" rows="4" style="resize:none;font-family:inherit;" oninput="updateOtherForm('description', this.value)" placeholder="e.g. Someone to help move furniture this weekend, or a tutor for Class 10 Maths">${f.description}</textarea>
+      </div>
+      <div class="form-grid">
+        <div><label class="field-label">Your name</label><input class="field-input" value="${f.name}" oninput="updateOtherForm('name', this.value)" placeholder="Your name"></div>
+        <div><label class="field-label">Phone number *</label><input class="field-input" value="${f.phone}" oninput="updateOtherForm('phone', this.value)" placeholder="+91 90000 00000"></div>
+      </div>
+      <div><label class="field-label">Location</label><input class="field-input" value="${f.location}" oninput="updateOtherForm('location', this.value)" placeholder="City, Assam"></div>
+      <button onclick="submitOtherRequest()" class="btn tap primary-btn" style="width:100%;">Submit request</button>
+    </div>
+  </div>`;
+}
+
+function screenOtherRequestSent() {
+  return `<div class="confirm-wrap">
+    <div class="tick-wrap">${successTick()}</div>
+    <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#1B1D2A;">Thanks for letting us know!</div>
+    <p style="font-size:13.5px;color:#5B6B80;margin-top:8px;line-height:1.6;max-width:340px;">We've got your request. We'll get back to you soon once we find the right person.</p>
     <button onclick="go('home')" class="btn tap secondary-btn" style="margin-top:24px;">Back to home</button>
   </div>`;
 }
@@ -807,11 +1092,13 @@ function screenJobUpdates() {
     ${backLink()}
     <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">Job Updates</h2>
     <p style="color:#5B6B80;font-size:13.5px;margin:0 0 22px;">The newest company postings, most recent first.</p>
-    ${jobsCompany.map(j => `
-      <div class="card tap" onclick="state.selectedCompanyJob=${JSON.stringify(j).replace(/"/g,'&quot;')};go('companyJobDetail')">
+    ${jobsCompany.slice().sort((a,b) => (b.featured?1:0) - (a.featured?1:0)).map(j => `
+      <div class="card tap" onclick="state.selectedCompanyJob=${JSON.stringify(j).replace(/"/g,'&quot;')};go('companyJobDetail')" style="${j.featured ? "border-color:#F2A93B;box-shadow:0 0 0 1px #F2A93B33;" : ""}">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
           <div>
             <span class="pill company">${j.employmentType}</span>
+            ${j.featured ? `<span class="pill" style="background:#FBF0DC;color:#B87C1E;margin-left:6px;">★ Featured</span>` : ""}
+            ${j.urgent ? `<span class="pill" style="background:#FBE3D6;color:#D9502D;margin-left:6px;">Urgent Hiring</span>` : ""}
             <div style="font-weight:600;font-size:14.5px;color:#1B1D2A;margin-top:8px;">${j.jobTitle}</div>
             <div style="font-size:12.5px;color:#5B6B80;margin-top:3px;">${j.companyName} · ${j.location}</div>
           </div>
@@ -826,6 +1113,7 @@ function screenJobUpdates() {
 /* ================= POLICIES ================= */
 function screenPolicies() {
   const sections = [
+    { title: "Company Policy", body: "KaamSetu is built and operated as a demonstration product. We don't charge commission on bookings today; the Free plan covers job applications, basic profiles and community discussions, with paid plans layered on top for premium features. Nothing here constitutes a legal guarantee of service." },
     { title: "Community Guidelines", body: "Be honest about your skills, experience and availability. Misrepresenting who you are, or posting fake jobs or fake worker profiles, is not allowed and listings may be removed." },
     { title: "Safety & Payments", body: "KaamSetu does not process payments and is not involved in the work itself. Agree on pricing directly with the other person before work begins, and meet in safe, public or verified locations where possible." },
     { title: "Data & Privacy", body: "This is a prototype with no backend server. Your profile, resume and any jobs you post are stored only in your own browser's local storage — nothing is uploaded anywhere or shared with a company database." },
@@ -834,8 +1122,8 @@ function screenPolicies() {
   ];
   return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
     ${backLink()}
-    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">Policies &amp; Guidelines</h2>
-    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 22px;">The basics of how KaamSetu works, in plain language.</p>
+    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">Guidelines</h2>
+    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 22px;">Company policy and the basics of how KaamSetu works, in plain language.</p>
     ${sections.map(s => `
       <div class="card">
         <div style="font-family:'Fraunces',serif;font-weight:600;font-size:15.5px;color:#1B1D2A;margin-bottom:8px;">${s.title}</div>
@@ -844,12 +1132,253 @@ function screenPolicies() {
   </div>`;
 }
 
+/* ================= IMPORTANT NOTIFICATIONS (govt / policy notices) ================= */
+const GOVT_NOTICES = [
+  { title: "Assam Direct Recruitment Exam — schedule update", tag: "ADRE", date: "8 July 2026", body: "The Assam government has released an updated exam schedule for pending Direct Recruitment Exam grades. Candidates should check their registered ID for hall ticket availability." },
+  { title: "SSC CHSL 2026 — Tier 1 notification released", tag: "SSC CHSL", date: "2 July 2026", body: "The Staff Selection Commission has released the CHSL 2026 notification. Online applications are open; check the official SSC portal for eligibility and important dates." },
+  { title: "Minimum wage notification — Assam, unorganised sector", tag: "Labour Dept.", date: "28 June 2026", body: "The Assam Labour Department has issued a revised minimum wage notification for workers in the unorganised and informal sector, effective from the next quarter." },
+  { title: "Skill India Assam — free certification drive", tag: "Skill India", date: "20 June 2026", body: "A new round of free certification courses for electricians, plumbers and other trade skills has opened under the Skill India initiative, in partnership with Assam ITIs." },
+];
+function screenGovtNotices() {
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">Important Notifications</h2>
+    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 22px;">Government job notices and policy updates relevant to workers and job seekers.</p>
+    ${GOVT_NOTICES.map(n => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <span class="pill" style="background:#E4ECF5;color:#1F3A5F;">${n.tag}</span>
+          <span style="font-size:11px;color:#8A8368;white-space:nowrap;">${n.date}</span>
+        </div>
+        <div style="font-family:'Fraunces',serif;font-weight:600;font-size:15px;color:#1B1D2A;margin-top:10px;">${n.title}</div>
+        <p style="font-size:13.5px;color:#5B6B80;line-height:1.6;margin:6px 0 0;">${n.body}</p>
+      </div>`).join("")}
+    <p class="field-hint" style="text-align:center;margin-top:6px;">These are illustrative notices for this prototype — always verify with the official government portal before acting.</p>
+  </div>`;
+}
+
+/* ================= GOVERNMENT JOBS ================= */
+const GOVT_JOBS = [
+  { title: "SSC CHSL 2026 — Combined Higher Secondary Level", dept: "Staff Selection Commission", qualification: "12th Pass", lastDate: "20 Aug 2026", desc: "Recruitment for Lower Division Clerk, Postal Assistant and Data Entry Operator posts across central government offices." },
+  { title: "Assam Direct Recruitment — Grade III & IV", dept: "Government of Assam", qualification: "Varies by post", lastDate: "5 Aug 2026", desc: "ADRE recruitment for various Grade III and Grade IV posts across Assam government departments." },
+  { title: "Numaligarh Refinery — Junior Technician", dept: "Numaligarh Refinery Ltd (PSU)", qualification: "ITI / Diploma", lastDate: "30 Jul 2026", desc: "Technical posts in process, mechanical and electrical trades at the refinery." },
+];
+function screenGovtJobs() {
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">Government Jobs</h2>
+    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 22px;">Current government recruitment notices. Always apply through the official portal.</p>
+    ${GOVT_JOBS.map(g => `
+      <div class="card">
+        <div style="font-weight:600;font-size:14.5px;color:#1B1D2A;">${g.title}</div>
+        <div style="font-size:12.5px;color:#5B6B80;margin-top:3px;">${g.dept}</div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <div class="stat-box"><div class="val">${g.qualification}</div><div class="lbl">Qualification</div></div>
+          <div class="stat-box"><div class="val">${g.lastDate}</div><div class="lbl">Last date</div></div>
+        </div>
+        <p style="font-size:13px;color:#5B6B80;line-height:1.6;margin:12px 0 0;">${g.desc}</p>
+      </div>`).join("")}
+    <p class="field-hint" style="text-align:center;">Illustrative listings for this prototype — verify all details on the relevant official website before applying.</p>
+  </div>`;
+}
+
+/* ================= COURSES & SKILL DEVELOPMENT ================= */
+const COURSES = [
+  { title: "Basic Electrical Wiring & Safety", provider: "Skill India", duration: "6 weeks", level: "Beginner" },
+  { title: "Plumbing Fundamentals", provider: "Skill India", duration: "4 weeks", level: "Beginner" },
+  { title: "Excel & Data Entry for Office Jobs", provider: "KaamSetu Learning", duration: "3 weeks", level: "Beginner" },
+  { title: "Spoken English for Interviews", provider: "KaamSetu Learning", duration: "4 weeks", level: "All levels" },
+  { title: "Basics of Manufacturing & MES Systems", provider: "KaamSetu Learning", duration: "5 weeks", level: "Intermediate" },
+];
+function screenCourses() {
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">Courses &amp; Skill Development</h2>
+    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 22px;">Build skills that help you get hired faster. Full course marketplace with certificates is on our roadmap.</p>
+    ${COURSES.map(c => `
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:14px;">
+        <div>
+          <div style="font-weight:600;font-size:14px;color:#1B1D2A;">${c.title}</div>
+          <div style="font-size:12.5px;color:#5B6B80;margin-top:3px;">${c.provider} · ${c.duration} · ${c.level}</div>
+        </div>
+        <span class="pill" style="background:#F4F1EA;color:#8A8368;white-space:nowrap;">Coming soon</span>
+      </div>`).join("")}
+  </div>`;
+}
+
+/* ================= COMPANIES HIRING ================= */
+function screenCompaniesHiring() {
+  const byCompany = {};
+  jobsCompany.forEach(j => {
+    if (!byCompany[j.companyName]) byCompany[j.companyName] = [];
+    byCompany[j.companyName].push(j);
+  });
+  const companies = Object.keys(byCompany);
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">Companies Hiring</h2>
+    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 22px;">Every company currently posting on Company Jobs.</p>
+    ${companies.map(name => `
+      <div class="card tap" onclick="state.selectedCompanyJob=${JSON.stringify(byCompany[name][0]).replace(/"/g,'&quot;')};go('companyJobDetail')" style="display:flex;align-items:center;gap:14px;">
+        <div style="width:44px;height:44px;border-radius:10px;background:#E4ECF5;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${icon("Building2",20,"#1F3A5F")}</div>
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:14.5px;color:#1B1D2A;">${name}</div>
+          <div style="font-size:12.5px;color:#5B6B80;margin-top:2px;">${byCompany[name].length} open role${byCompany[name].length > 1 ? "s" : ""}</div>
+        </div>
+        ${icon("ChevronRight",16,"#B4AC90")}
+      </div>`).join("")}
+    ${companies.length === 0 ? `<div style="text-align:center;color:#8A8368;font-size:13px;padding:40px 0;">No companies posting yet.</div>` : ""}
+  </div>`;
+}
+
+/* ================= CAREER GUIDANCE ================= */
+const CAREER_TIPS = [
+  { title: "Tailor your resume to each job", body: "Highlight the skills and experience that match what the job actually asks for, instead of sending the same resume everywhere." },
+  { title: "Prepare for common interview questions", body: "Practice answering 'tell me about yourself', your strengths and weaknesses, and why you want this specific role." },
+  { title: "Build a skill, not just a degree", body: "Certifications in practical skills — Excel, spoken English, trade certifications — often matter as much as your degree to employers." },
+  { title: "Follow up after applying", body: "A short, polite follow-up message a week after applying shows genuine interest and keeps you visible to the employer." },
+];
+function screenCareerGuidance() {
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">Career Guidance</h2>
+    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 22px;">A few practical tips while you look for work. AI-powered career roadmaps are on our roadmap.</p>
+    ${CAREER_TIPS.map(t => `
+      <div class="card">
+        <div style="font-family:'Fraunces',serif;font-weight:600;font-size:15px;color:#1B1D2A;margin-bottom:6px;">${t.title}</div>
+        <p style="font-size:13.5px;color:#5B6B80;line-height:1.6;margin:0;">${t.body}</p>
+      </div>`).join("")}
+  </div>`;
+}
+
+/* ================= GENERIC COMING SOON ================= */
+function screenComingSoon() {
+  return `<div class="confirm-wrap">
+    <div style="width:60px;height:60px;border-radius:50%;background:#E4ECF5;display:flex;align-items:center;justify-content:center;margin-bottom:20px;">${icon("Sparkle",26,"#1F3A5F")}</div>
+    <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#1B1D2A;">${state.comingSoonTitle || "Coming soon"}</div>
+    <p style="font-size:13.5px;color:#5B6B80;margin-top:8px;line-height:1.6;max-width:360px;">${state.comingSoonDesc || "This feature is on our roadmap."}</p>
+    <button onclick="go('home')" class="btn tap secondary-btn" style="margin-top:24px;">Back to home</button>
+  </div>`;
+}
+
+/* ================= PLANS & PRICING ================= */
+const PLANS = [
+  { id: "free", name: "Free Plan", subtitle: "Everyone", color: "#4C7A5E", price: "₹0", period: "forever", features: ["Apply to jobs","Post limited jobs (Employers)","Basic profile","Community discussions","Government & private job listings","Basic resume builder","Save jobs","Basic notifications","Skill learning articles","Ads supported"] },
+  { id: "A", name: "Premium A", subtitle: "For serious job seekers", color: "#1F3A5F", price: "₹99–149", period: "/month", features: ["Unlimited job applications","Ad-free experience","AI Resume Builder & Resume Review","Early access to new jobs (24–48 hrs)","AI job recommendations","Verified Premium badge","Application tracking & priority application","Career roadmap based on skills","Basic interview preparation","Unlimited job alerts"] },
+  { id: "B", name: "Premium B", subtitle: "Everything in A, plus more", color: "#7B4FA0", price: "₹199–299", period: "/month", features: ["Everything in Premium A","AI Interview Coach","AI Cover Letter Generator","AI Career Assistant (24/7)","Resume score with improvement suggestions","Mock interview with feedback","Profile boost in employer search","Skill-gap analysis with learning recommendations","Salary estimator & negotiation tips","\"Who's viewed your profile\""] },
+  { id: "employer", name: "Employer Premium", subtitle: "For companies hiring at scale", color: "#D9502D", price: "Custom", period: "pricing", features: ["Unlimited job postings","AI candidate matching & ranking","Featured job listings","Resume database search","Direct candidate messaging","Smart applicant filters","Interview scheduling","Company verification badge","Recruitment analytics dashboard","Team accounts for HR managers"] },
+];
+const VISION_FEATURES = ["AI Career Assistant","Verified Skill Challenges with company rewards","Business & Entrepreneur Community","Professionals can mentor and earn","Live HR Q&A sessions","Local Jobs Near Me with map support","Startup Hiring Hub","AI Resume + AI Interview + AI Career Roadmap","Course Marketplace with certificates","Smart Employer–Candidate Matching"];
+const ADDONS = ["Featured Job Post","Urgent Hiring Badge","Homepage Advertisement","Company Promotion Campaign","Resume Writing Service","Background Verification","Skill Assessment Tests","Sponsored Company Profile","Recruitment Consultancy","Online Course Marketplace (commission)"];
+
+function planCard(p) {
+  const isCurrent = (p.id === "free" && !isPremium) || (isPremium && premiumTier === p.id);
+  return `<div class="card" style="padding:22px;border-top:4px solid ${p.color};display:flex;flex-direction:column;">
+    <div style="font-family:'Fraunces',serif;font-weight:700;font-size:17px;color:#1B1D2A;">${p.name}</div>
+    <div style="font-size:12px;color:#8A8368;margin-top:2px;">${p.subtitle}</div>
+    <div style="margin-top:14px;display:flex;align-items:baseline;gap:5px;">
+      <span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:22px;color:${p.color};">${p.price}</span>
+      <span style="font-size:12px;color:#8A8368;">${p.period}</span>
+    </div>
+    <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;flex:1;">
+      ${p.features.map(f => `<div style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#1B1D2A;line-height:1.4;">${icon("CheckCircle2",14,p.color,"margin-top:2px;flex-shrink:0;")}<span>${f}</span></div>`).join("")}
+    </div>
+    ${isCurrent
+      ? `<div style="margin-top:18px;text-align:center;font-size:12.5px;font-weight:700;color:${p.color};padding:11px;border-radius:10px;background:${p.color}14;">Your current plan</div>`
+      : p.id === "free"
+        ? `<div style="margin-top:18px;"></div>`
+        : `<button onclick="upgradePlan('${p.id}','${p.name}')" class="btn tap" style="margin-top:18px;width:100%;padding:13px;border-radius:10px;border:none;background:${p.color};color:#FBF7F0;font-weight:600;font-size:13.5px;cursor:pointer;font-family:'Fraunces',serif;">${p.id === "employer" ? "Upgrade" : "Upgrade now"}</button>`
+    }
+  </div>`;
+}
+
+function screenPlans() {
+  return `<div class="wrap fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <div style="text-align:center;max-width:600px;margin:0 auto 30px;">
+      <h2 style="font-family:'Fraunces',serif;font-size:26px;margin:0 0 8px;">Plans &amp; Pricing</h2>
+      <p style="color:#5B6B80;font-size:13.5px;margin:0;">${isPremium ? `You're on <b>${PLANS.find(p=>p.id===premiumTier)?.name || "Premium"}</b>. Manage or compare plans below.` : "Start free. Upgrade any time for AI tools, priority applications and more."}</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;">
+      ${PLANS.map(planCard).join("")}
+    </div>
+    <div style="margin-top:44px;max-width:900px;margin-left:auto;margin-right:auto;">
+      <div class="section-label" style="text-align:center;">Where KaamSetu is headed</div>
+      <h3 style="font-family:'Fraunces',serif;font-size:19px;text-align:center;margin:0 0 18px;">What could make it truly different</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
+        ${VISION_FEATURES.map(f => `<div class="card" style="margin-bottom:0;display:flex;align-items:center;gap:10px;">${icon("Sparkle",16,"#B87C1E")}<span style="font-size:12.5px;font-weight:600;">${f}</span></div>`).join("")}
+      </div>
+    </div>
+    <div style="margin-top:36px;max-width:900px;margin-left:auto;margin-right:auto;">
+      <div class="section-label" style="text-align:center;">Coming later</div>
+      <h3 style="font-family:'Fraunces',serif;font-size:19px;text-align:center;margin:0 0 18px;">Additional paid add-ons</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+        ${ADDONS.map(a => `<span class="pill" style="background:#F4F1EA;color:#5B6B80;font-size:12px;padding:8px 14px;">${a}</span>`).join("")}
+      </div>
+    </div>
+  </div>`;
+}
+
+function screenPlanUpgraded() {
+  const label = state.planJustUpgraded || "Premium";
+  return `<div class="confirm-wrap">
+    <div class="tick-wrap">${successTick()}</div>
+    <div style="font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#1B1D2A;">You're now on ${label}!</div>
+    <p style="font-size:13.5px;color:#5B6B80;margin-top:8px;line-height:1.6;max-width:340px;">Your Verified Premium badge is active. Note: this is a simulated upgrade for the prototype — no real payment was taken.</p>
+    <button onclick="go('home')" class="btn tap secondary-btn" style="margin-top:24px;">Back to home</button>
+  </div>`;
+}
+
+/* ================= SAVED JOBS ================= */
+function screenSavedJobs() {
+  const saved = jobsCompany.filter(j => savedJobIds.includes(j.id));
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">Saved jobs</h2>
+    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 22px;">Jobs you've bookmarked from Company Jobs.</p>
+    ${saved.map(j => `
+      <div class="card tap" onclick="state.selectedCompanyJob=${JSON.stringify(j).replace(/"/g,'&quot;')};go('companyJobDetail')">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <span class="pill company">${j.employmentType}</span>
+            <div style="font-weight:600;font-size:14.5px;color:#1B1D2A;margin-top:8px;">${j.jobTitle}</div>
+            <div style="font-size:12.5px;color:#5B6B80;margin-top:3px;">${j.companyName} · ${j.location}</div>
+          </div>
+          <button onclick="event.stopPropagation();toggleSaveJob('${j.id}')" class="icon-btn" style="border-color:#D8CFB8;width:34px;height:34px;flex-shrink:0;">${icon("Bookmark",15,"#D9502D","fill:#D9502D;")}</button>
+        </div>
+      </div>`).join("")}
+    ${saved.length === 0 ? `<div style="text-align:center;color:#8A8368;font-size:13px;padding:40px 0;">No saved jobs yet. Tap the bookmark icon on any Company Job to save it here.</div>` : ""}
+  </div>`;
+}
+
+/* ================= MY APPLICATIONS ================= */
+function screenMyApplications() {
+  return `<div class="wrap-narrow fadeIn" style="padding:24px 5vw 60px;">
+    ${backLink()}
+    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;">My applications</h2>
+    <p style="color:#5B6B80;font-size:13.5px;margin:0 0 22px;">Track the status of jobs you've applied to.</p>
+    ${myApplications.map(a => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <div style="font-weight:600;font-size:14.5px;color:#1B1D2A;">${a.jobTitle}</div>
+            <div style="font-size:12.5px;color:#5B6B80;margin-top:3px;">${a.companyName}</div>
+          </div>
+          <span class="pill" style="background:#FBF0DC;color:#B87C1E;white-space:nowrap;">${a.status}</span>
+        </div>
+        <div style="font-size:11px;color:#8A8368;margin-top:10px;">Applied ${a.appliedAgo}</div>
+      </div>`).join("")}
+    ${myApplications.length === 0 ? `<div style="text-align:center;color:#8A8368;font-size:13px;padding:40px 0;">You haven't applied to any jobs yet.</div>` : ""}
+  </div>`;
+}
+
 /* ================= FOOTER ================= */
 function footer() {
   return `<div class="footer">
     <span>© 2026 KaamSetu · Hyperlocal work marketplace, Assam</span>
     <span style="display:flex;gap:16px;">
-      <span class="tap" onclick="go('policies')">Policies</span>
+      <span class="tap" onclick="go('policies')">Guidelines</span>
+      <span class="tap" onclick="go('govtNotices')">Notifications</span>
       <span class="tap" onclick="go('jobUpdates')">Job Updates</span>
     </span>
   </div>`;
@@ -860,10 +1389,16 @@ function renderAll() {
   renderHeader();
   const screens = {
     home: screenHome, workers: screenWorkers, workerProfile: screenWorkerProfile, confirmBooking: screenConfirmBooking,
+    becomeWorker: screenBecomeWorker, workerRegistered: screenWorkerRegistered,
+    otherRequest: screenOtherRequest, otherRequestSent: screenOtherRequestSent,
     companyJobs: screenCompanyJobs, companyJobDetail: screenCompanyJobDetail, companyJobApplied: screenCompanyJobApplied,
     postCompanyJob: screenPostCompanyJob, companyJobPosted: screenCompanyJobPosted,
     profile: screenProfile, profileSaved: screenProfileSaved,
-    jobUpdates: screenJobUpdates, policies: screenPolicies,
+    jobUpdates: screenJobUpdates, policies: screenPolicies, govtNotices: screenGovtNotices,
+    plans: screenPlans, planUpgraded: screenPlanUpgraded,
+    savedJobs: screenSavedJobs, myApplications: screenMyApplications,
+    govtJobs: screenGovtJobs, courses: screenCourses, companiesHiring: screenCompaniesHiring,
+    careerGuidance: screenCareerGuidance, comingSoon: screenComingSoon,
   };
   document.getElementById("page").innerHTML = (screens[state.screen] || screenHome)();
   renderDrawer();
